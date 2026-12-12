@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>売上アップSC®コーチング 六芒星鑑定</title>
+<meta name="description" content="6つのKPIから売上のボトルネックを発見する六芒星鑑定。30問のYES・NOで集客・ファン化・教育・販売・継続・拡散のバランスを見える化します。">
+<meta name="theme-color" content="#FFF6FA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --bg: #FFF9FB; --panel: rgba(255,255,255,.9); --ink: #2E2A3A; --muted: #77718A;
+    --line: #F1E2EC; --accent: #C25F86; --accent-soft: #FDEEF4; --on-accent: #fff;
+    --yes: #2F8A7A; --yes-soft: #E3F5F1; --no: #B5566A; --no-soft: #FBE9EE;
+    --pearl: linear-gradient(120deg, #FFF6E5 0%, #FDEBF3 22%, #EEE9FF 45%, #E6F6FB 68%, #FFF8E8 100%);
+    --gold: linear-gradient(135deg, #CFAE63 0%, #F3DDA0 50%, #CFAE63 100%);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.8; font-size: 17px;
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  header.hero { background: var(--pearl); text-align: center; padding: 48px 20px 40px; border-bottom: 1px solid var(--line); }
+  .hero .badge { display: inline-block; font-size: 14px; letter-spacing: .08em; color: #8a6a1f; background: #fff;
+    border: 1px solid #E5CE91; border-radius: 999px; padding: 2px 14px; }
+  .hero h1 { margin: 14px 0 8px; font-size: clamp(24px, 5vw, 38px); line-height: 1.4; }
+  .hero p { margin: 0 auto; max-width: 720px; color: var(--muted); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+    padding: 24px 22px; margin: 22px 0; box-shadow: 0 6px 24px rgba(194,95,134,.08); }
+  h2 { margin: 0 0 6px; font-size: 24px; }
+  h2 .no { color: var(--accent); margin-right: 6px; }
+  h3 { margin: 0; font-size: 19px; }
+  .lead { color: var(--muted); margin: 4px 0 16px; }
+  .note { font-size: 14px; color: var(--muted); }
+
+  /* ロードマップ */
+  .road { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .road .step { padding: 6px 14px; border-radius: 999px; font-weight: 700; color: #222;
+    border: 2px solid var(--c); background: var(--cs); }
+  .road .arrow { color: var(--muted); }
+
+  /* 設問 */
+  .area { border: 2px solid var(--c); background: #fff; border-radius: 16px; margin: 18px 0; overflow: hidden; }
+  .area-head { background: var(--cs); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+  .area-head .sub { color: #4a4458; font-size: 15px; }
+  .area-head .pt { margin-left: auto; font-weight: 700; color: var(--c); font-size: 18px; }
+  .q { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .q .qn { flex: none; width: 3em; font-weight: 700; color: var(--c); }
+  .q .qt { flex: 1; }
+  .yn { flex: none; display: flex; gap: 6px; }
+  .yn button { font: inherit; font-weight: 700; min-width: 64px; padding: 8px 12px; border-radius: 12px; cursor: pointer;
+    border: 2px solid var(--line); background: #fff; color: var(--muted); }
+  .yn button.yes.on { background: var(--yes); border-color: var(--yes); color: #fff; }
+  .yn button.no.on { background: var(--no); border-color: var(--no); color: #fff; }
+  .area-foot { padding: 12px 16px; background: #FCFAFD; border-top: 1px solid var(--line); font-size: 15px; }
+  .area-foot b { color: #222; }
+  .bar { position: sticky; bottom: 0; z-index: 5; margin: 0 -4px; }
+  .progress { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; margin-top: 12px;
+    display: flex; gap: 12px; align-items: center; box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
+  .progress .track { flex: 1; height: 10px; background: #F4E8EF; border-radius: 99px; overflow: hidden; }
+  .progress .fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+
+  /* 結果 */
+  .result-grid { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .result-grid { grid-template-columns: 1fr; } .q { flex-wrap: wrap; } .yn { margin-left: 3em; } }
+  .score-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .score-card { background: var(--accent-soft); border-radius: 14px; padding: 10px 14px; text-align: center; }
+  .score-card small { display: block; color: var(--muted); font-size: 14px; }
+  .score-card b { font-size: 28px; color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: middle; }
+  th { background: #FCF3F8; font-weight: 700; }
+  td.c, th.c { text-align: center; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+  .priority { background: var(--accent-soft); border-radius: 14px; padding: 12px 16px; margin-top: 14px; }
+  .priority b { color: var(--accent); }
+  .stage { display: inline-block; background: var(--pearl); border: 1px solid #E5CE91; border-radius: 999px; padding: 2px 14px; font-weight: 700; }
+  tr.cur td { background: #FFF6DA; font-weight: 700; }
+
+  /* KPI・シミュレーション */
+  input[type=number], input[type=text] { font: inherit; padding: 6px 8px; border: 1px solid #E3D2DC; border-radius: 10px; width: 100%; background: #fff; }
+  .unit { display: flex; align-items: center; gap: 6px; }
+  .unit input { min-width: 70px; } .unit span { color: var(--muted); white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  .sim-total { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  .sim-total div { border-radius: 14px; padding: 12px; text-align: center; background: #F6F3FB; }
+  .sim-total div.after { background: var(--yes-soft); }
+  .sim-total b { display: block; font-size: 26px; }
+  .times { text-align: center; font-size: 22px; font-weight: 700; color: var(--accent); }
+
+  /* 1問ずつ表示 */
+  .wiz-start { text-align: center; padding: 10px 0 6px; }
+  .wiz-start .btn { font-size: 20px; padding: 14px 36px; }
+  .wcard { max-width: 640px; margin: 0 auto; }
+  .wprog { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; font-weight: 700; color: var(--muted); }
+  .wprog .track { flex: 1; height: 10px; background: #F4E8EF; border-radius: 99px; overflow: hidden; }
+  .wprog .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  .wq { border: 2px solid var(--c); background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.07); animation: pop .25s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+  .wq-head { background: var(--cs); padding: 14px 20px; }
+  .wq-head .sub { display: block; color: #4a4458; font-size: 14px; }
+  .wq-body { padding: 30px 24px 26px; text-align: center; }
+  .wq-no { font-size: 40px; font-weight: 700; color: var(--c); line-height: 1; }
+  .wq-text { font-size: clamp(20px, 4.2vw, 26px); font-weight: 700; line-height: 1.7; margin: 16px 0 26px; min-height: 5.1em; display: flex; align-items: center; justify-content: center; }
+  .wans { display: flex; gap: 14px; justify-content: center; }
+  .wans button { font: inherit; font-size: 24px; font-weight: 700; flex: 1; max-width: 220px; padding: 16px 10px; border-radius: 18px; cursor: pointer; border: 2px solid var(--line); background: #fff; color: var(--muted); }
+  .wans button small { display: block; font-size: 13px; font-weight: 400; }
+  .wans .yes { border-color: var(--yes); color: var(--yes); } .wans .no { border-color: var(--no); color: var(--no); }
+  .wans .yes.on { background: var(--yes); color: #fff; } .wans .no.on { background: var(--no); color: #fff; }
+  .wq-foot { padding: 12px 20px; background: #FCFAFD; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .wnav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+  .keys { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+  .wiz-mode .after { display: none; }
+  /* カレンダー・記録 */
+  .calbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 0; }
+  .btn.small { padding: 5px 14px; font-size: 14px; } .btn.ghost { border-color: var(--line); color: var(--muted); }
+  .cal-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .cal-head h2 { margin: 0; font-size: 20px; min-width: 7em; text-align: center; }
+  .cal-legend { margin-left: auto; font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+  .cal-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .cal-legend i.s { background: var(--accent); } .cal-legend i.r { background: var(--yes); margin-left: 8px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .cal-grid > div { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 90px; padding: 3px 4px; font-size: 12px; min-width: 0; background: #fff; }
+  .cal-grid .wd { min-height: 0; text-align: center; font-weight: 700; color: var(--muted); background: var(--bg); font-size: 13px; }
+  .cal-grid .out { background: var(--bg); opacity: .55; }
+  .cal-grid .today { box-shadow: inset 0 0 0 2px var(--accent); }
+  .cal-grid .sun .dn, .cal-grid .wd.sun { color: var(--no); } .cal-grid .sat .dn, .cal-grid .wd.sat { color: #3F6FB0; }
+  .cal-grid .dn { font-weight: 700; }
+  .cal-ev { display: block; width: 100%; margin-top: 2px; padding: 1px 4px; font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; border-radius: 4px; color: var(--ink); }
+  .cal-ev.s { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+  .cal-ev.r { background: var(--yes-soft); border-left: 3px solid var(--yes); }
+  .cal-ev:hover { filter: brightness(.95); }
+  .cal-sub { font-size: 16px; margin: 18px 0 6px; }
+  .cal-list { list-style: none; margin: 0; padding: 0; }
+  .cal-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px dotted var(--line); font-size: 15px; }
+  .cal-list .when { font-weight: 700; min-width: 11em; font-variant-numeric: tabular-nums; } .cal-list .who { flex: 1; min-width: 8em; }
+  .cal-list .empty { color: var(--muted); }
+  .rec-panel { background: #FCF7FA; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 18px; }
+  .rec-panel h3 { margin-bottom: 8px; }
+  .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .rec-grid label { display: block; font-size: 14px; color: var(--muted); } .rec-grid .wide { grid-column: 1 / -1; }
+  .rec-grid input, .rec-grid textarea { margin-top: 2px; color: var(--ink); }
+  .rec-grid textarea { min-height: 70px; margin-top: 2px; }
+  @media (max-width: 760px) { .rec-grid { grid-template-columns: 1fr; } .cal-grid > div { min-height: 64px; padding: 2px; } .cal-ev { font-size: 10px; padding: 0 2px; } }
+  #btn-back-pos { position: fixed; left: 14px; bottom: 14px; z-index: 20; box-shadow: 0 6px 20px rgba(194,95,134,.35); background: #fff; }
+  ol.flow { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  ol.flow li { counter-increment: s; position: relative; padding: 10px 12px 10px 52px; margin: 8px 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+  ol.flow li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); color: #fff; text-align: center; line-height: 30px; font-weight: 700; }
+  .concept { background: var(--pearl); text-align: center; border: 1px solid #E5CE91; }
+  .concept .big { font-size: clamp(20px, 4vw, 28px); font-weight: 700; margin: 8px 0; }
+
+  .btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; cursor: pointer; border: 2px solid var(--accent); background: #fff; color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  textarea { width: 100%; min-height: 220px; font: inherit; font-size: 15px; padding: 12px; border: 1px solid #E3D2DC; border-radius: 12px; margin-top: 12px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 16px 40px; }
+  @media print {
+    .bar, .btns, .calbar, #btn-back-pos, #cal-panel, .yn button:not(.on), header .badge { display: none !important; }
+    body { background: #fff; font-size: 13px; } section.panel { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <span class="badge">SC® メソッド</span>
+  <h1>売上アップSC®コーチング<br>六芒星鑑定</h1>
+  <p>売上が伸びないとき、必ずしも集客が足りないとは限りません。6つのKPIから、売上のボトルネックを発見します。</p>
+</header>
+
+<main>
+  <nav class="calbar">
+    <button class="btn" id="btn-calendar" aria-expanded="false">📅 カレンダー・記録</button>
+    <span class="note" id="cur-label"></span>
+  </nav>
+  <section class="panel" id="cal-panel" hidden>
+    <div class="cal-head">
+      <button class="btn small ghost" id="cal-prev" aria-label="前の月">‹</button>
+      <h2 id="cal-title"></h2>
+      <button class="btn small ghost" id="cal-next" aria-label="次の月">›</button>
+      <button class="btn small ghost" id="cal-today">今月</button>
+      <span class="cal-legend"><i class="s"></i>鑑定 <i class="r"></i>次回のご予約</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <h3 class="cal-sub">これからのご予約</h3>
+    <ul class="cal-list" id="cal-upcoming"></ul>
+    <h3 class="cal-sub">これまでの鑑定記録</h3>
+    <ul class="cal-list" id="cal-records"></ul>
+    <h3 class="cal-sub">記録をファイルに残す</h3>
+    <p class="note">記録はこのブラウザーに自動で保存されています。パソコンの入れ替えやブラウザーの掃除に備えて、ときどき「記録をファイルに保存」してください。別のパソコンでは「ファイルから読み込む」で戻せます。</p>
+    <div class="btns">
+      <button class="btn small" id="btn-export">記録をファイルに保存</button>
+      <label class="btn small">ファイルから読み込む<input type="file" id="import-file" accept=".json,application/json" hidden></label>
+      <span class="note" id="record-count"></span>
+    </div>
+  </section>
+  <section class="panel" id="intro">
+    <h2>6つのKPIから売上のボトルネックを発見する</h2>
+    <p>集客ができていてもファン化ができていない、商品の価値が伝わっていない、販売ができていても継続や紹介につながっていないなど、売上が循環しない原因は人によって異なります。</p>
+    <p>売上アップSC®コーチングでは、<b>魂・心・体・感情・意識・思考</b>の6つの領域と、<b>カウンセリング・ヒーリング・チャネリング・リーディング・セラピー</b>の5つのスキルで潜在意識コーチングをしながら、ビジネスのKPIを照らし合わせ、売上アップを妨げている課題や盲点を発見します。</p>
+    <h3 style="margin-top:18px">SC®メソッド　売上アップロードマップ</h3>
+    <div class="road" id="road"></div>
+  </section>
+
+  <section class="panel" id="check">
+    <h2><span class="no">①</span>30問の質問にお答えください</h2>
+    <p class="lead">あなたのビジネスを振り返り、各質問にYES・NOでお答えください。（各領域5点満点：合計30点満点）</p>
+    <div id="wiz-start" class="wiz-start">
+      <button class="btn primary" id="btn-start">鑑定をはじめる</button>
+      <button class="btn" id="btn-resume" hidden>続きから再開</button>
+    </div>
+    <div id="wiz-card" class="wcard" hidden>
+      <div class="wprog"><span id="prog-text">0 / 30 問</span><div class="track"><div class="fill" id="prog-fill"></div></div></div>
+      <div class="wq" id="wq">
+        <div class="wq-head"><b id="wq-area"></b><span class="sub" id="wq-sub"></span></div>
+        <div class="wq-body">
+          <div class="wq-no" id="wq-no"></div>
+          <div class="wq-text" id="wq-text"></div>
+          <div class="wans"><button class="yes" id="btn-yes">YES<small>当てはまる</small></button><button class="no" id="btn-no">NO<small>当てはまらない</small></button></div>
+        </div>
+        <div class="wq-foot"><b>測定するKPI：</b><span id="wq-kpi"></span></div>
+      </div>
+      <div class="wnav"><button class="btn" id="btn-back">← 前の質問</button><button class="btn primary" id="btn-finish" hidden>結果を見る →</button></div>
+      <p class="keys"><kbd>Y</kbd> YES　<kbd>N</kbd> NO　<kbd>←</kbd> 前へ</p>
+    </div>
+  </section>
+
+  <section class="panel after" id="sim">
+    <h2><span class="no">②</span>六芒星鑑定シミュレーター</h2>
+    <p class="lead">回答すると、六芒星のバランスと優先的に確認すべき課題がリアルタイムで分かります。</p>
+    <div class="rec-panel">
+      <h3>お客様の記録・次回のご予約</h3>
+      <div class="rec-grid">
+        <label>お名前<input type="text" id="i-name" autocomplete="off"></label>
+        <label>鑑定日<input type="date" id="i-date"></label>
+        <label>次回のご予約（再鑑定は1ヶ月後が目安）<input type="datetime-local" id="i-next"></label>
+        <label class="wide">メモ<textarea id="i-memo" placeholder="目標・気づき・次回までの宿題など"></textarea></label>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="btn-rec-save">この鑑定を記録する</button>
+        <button class="btn" id="btn-rec-new">＋ 次のお客様へ</button>
+        <button class="btn ghost" id="btn-rec-del" hidden>この記録を削除</button>
+        <span class="note" id="rec-msg"></span>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div><svg id="chart" viewBox="0 0 400 380" role="img" aria-label="六芒星バランスチャート" style="width:100%;height:auto"></svg></div>
+      <div>
+        <div class="score-cards">
+          <div class="score-card"><small>総合診断スコア</small><b id="r-total">0</b> / 30点</div>
+          <div class="score-card"><small>総合達成度</small><b id="r-pct">0%</b></div>
+        </div>
+        <table id="r-table"></table>
+        <p style="margin:12px 0 0">現在のステージ：<span class="stage" id="r-stage">―</span></p>
+      </div>
+    </div>
+    <div class="priority" id="r-priority"></div>
+    <div class="btns">
+      <button class="btn primary" id="btn-plan">鑑定結果から改善計画を作成する</button>
+      <button class="btn" id="btn-review">回答を見直す</button>
+      <button class="btn" id="btn-print">印刷・PDF保存</button>
+      <button class="btn" id="btn-reset">リセット</button>
+    </div>
+    <textarea id="plan" placeholder="「改善計画を作成する」を押すと、ここに結果をもとにした計画のたたき台が出ます。自由に書き換えられます。" hidden></textarea>
+    <div class="btns" id="plan-btns" hidden><button class="btn" id="btn-copy">計画をコピー</button></div>
+
+    <h3 style="margin-top:26px">各領域の鑑定基準</h3>
+    <div class="scroll"><table id="criteria"></table></div>
+    <p class="note">※配点と診断基準は今回の教材用に設定した暫定基準であり、業界平均や統計に基づくものではありません。</p>
+  </section>
+
+  <section class="panel after" id="kpi">
+    <h2><span class="no">③</span>鑑定後に実際の数字を確認する</h2>
+    <p class="lead">SC®コーチングの強みとして、自己評価だけで終わらず、実際の経営数字を確認することが重要です。（入力内容はこの端末のブラウザーにだけ保存されます）</p>
+    <div class="scroll"><table id="kpi-table"></table></div>
+  </section>
+
+  <section class="panel after" id="money">
+    <h2><span class="no">④</span>売上アップのシミュレーション</h2>
+    <p class="lead">集客数を変えなくても、各ステップの改善によって売上を高められます。数字を書き換えて試算できます。</p>
+    <div class="scroll"><table id="sim-table"></table></div>
+    <div class="sim-total">
+      <div><small>改善前の月間売上期待値</small><b id="m-before">―</b></div>
+      <div class="after"><small>改善後の月間売上期待値</small><b id="m-after">―</b></div>
+    </div>
+    <p class="times" id="m-times"></p>
+    <p class="note">仮定の数値による試算。継続・紹介による追加売上は含みません。</p>
+  </section>
+
+  <section class="panel after" id="flow">
+    <h2><span class="no">⑤</span>鑑定後のSC®コーチングの流れ</h2>
+    <ol class="flow">
+      <li><b>現状把握</b>　30問の六芒星鑑定を実施する。</li>
+      <li><b>課題発見</b>　六芒星のバランスと実際のKPIから、売上を妨げている原因を特定する。</li>
+      <li><b>潜在意識のコーチング</b>　カウンセリング・ヒーリング・チャネリング・リーディング・セラピーの5つのSC®メソッドを活用し、本人が感じている抵抗や思い込み、行動を妨げている要因にアプローチする。</li>
+      <li><b>目標設定</b>　来月の売上目標と6つのKPI目標を設定する。</li>
+      <li><b>行動計画</b>　毎日・毎週・毎月、何を実践するのかを具体的に決める。</li>
+      <li><b>再鑑定</b>　1ヶ月後に再び六芒星鑑定を実施し、数字と行動の変化を確認する。</li>
+    </ol>
+    <p style="margin-top:16px">この仕組みをSC®コーチングの共通ツールにすると、認定コーチが感覚だけでアドバイスするのではなく、数字に基づいて売上アップのサポートができるようになります。個人起業家へのコーチングにも、法人向けの経営者コーチングや企業研修にも活用できます。</p>
+  </section>
+
+  <section class="panel concept after">
+    <small>SC®売上アップ六芒星コーチングのコンセプト</small>
+    <div class="big">売上を追いかける経営から、<br>売上が循環する経営へ。</div>
+    <p>魂・心・体・感情・意識・思考を整え、6つのビジネス力を高めることで、愛され、選ばれ、喜ばれ、応援されながら豊かさが循環するビジネスを育てる。</p>
+  </section>
+</main>
+<button class="btn" id="btn-back-pos" hidden>↩ 前の場所に戻る</button>
+<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です</footer>
+
+<script>
+// 領域の順番はロードマップ順（六芒星の上から時計回り）。色はチャクラの色（協会の決まり）
+const AREAS = [
+  { key: "集客",   mind: "感情", color: "#F57C00", soft: "#FDE6CC", title: "集客力鑑定", sub: "お客様の感情を動かし、興味を持ってもらう力",
+    kpi: "告知媒体(人数)・アクセス数・登録リスト数・問い合わせ数・集客単価", theme: "お客様の感情を動かす力、認知度、集客への苦手意識の改善。",
+    kpiRow: "新規見込み客数", unit: "人",
+    q: ["どのようなお悩みや願望を持つ人がお客様になるのか、明確になっていますか？",
+        "見込み客を獲得するための活動を毎日実践していますか？",
+        "新規のお客様からの問い合わせや申し込みが安定して入ってきていますか？",
+        "広告・SNS・DM・コラボなど、複数の集客ルートを確立していますか？",
+        "毎月の集客数・集客単価を把握し、目標達成に向けて改善していますか？"] },
+  { key: "ファン化", mind: "魂", color: "#8E3BB5", soft: "#EBDBF5", title: "ファン化力鑑定", sub: "共感され、信頼され、選ばれる存在になる力",
+    kpi: "プレゼント登録率・SNSフォロー率", theme: "自己価値、使命、ブランディング、信頼関係の構築。",
+    kpiRow: "LINE登録率", unit: "%",
+    q: ["あなたや会社の理念・使命・世界観が明確に伝わっていますか？",
+        "お客様から「あなたにお願いしたい」「あなたから買いたい」と言われますか？",
+        "新しく出会った人がLINE登録やSNSフォローをしてくれていますか？",
+        "お茶会・イベント・SNSなどを通じて、お客様との関係を深めていますか？",
+        "発信に対してコメント・メッセージ・リアクションなどの反応が継続的にありますか？"] },
+  { key: "教育",   mind: "思考", color: "#1E7BD8", soft: "#D5E8FA", title: "教育力鑑定", sub: "商品の価値を理解してもらい、欲しいと思ってもらう力",
+    kpi: "セミナー参加率・動画視聴率・個別相談移行率", theme: "言語化、価値の伝え方、教育導線、思考の整理。",
+    kpiRow: "個別相談移行率", unit: "%",
+    q: ["お客様が抱えている問題の原因を分かりやすく説明できますか？",
+        "商品やサービスを購入することで得られる未来を具体的に伝えていますか？",
+        "note・YouTube・ショート動画・セミナー・説明会などの教育コンテンツが充実していますか？",
+        "お客様の成功事例やビフォーアフターを活用して、商品の価値を伝えていますか？",
+        "教育コンテンツを見た人が、個別相談や体験セッションに進んでいますか？"] },
+  { key: "販売",   mind: "体", color: "#E53935", soft: "#FCDCDC", title: "販売力鑑定", sub: "お客様の願望を購入という行動につなげる力",
+    kpi: "成約率・販売件数・客単価・売上", theme: "行動力、お金のブロック、販売への罪悪感、実践力。",
+    kpiRow: "成約率", unit: "%",
+    q: ["毎日、商品やサービスを販売する機会をつくっていますか？",
+        "お客様の悩みや理想をヒアリングし、適切な商品を提案できていますか？",
+        "価格を伝えることに抵抗がなく、自信を持ってクロージングができますか？",
+        "週に1回以上、キャンペーンや販売促進活動を実施していますか？",
+        "成約率・販売件数・客単価を把握し、毎月の売上目標を達成していますか？"] },
+  { key: "継続",   mind: "意識", color: "#E0A800", soft: "#FFF3C4", title: "継続力鑑定", sub: "お客様に長く喜ばれ、選ばれ続ける力",
+    kpi: "継続率・リピート率・LTV（顧客生涯価値）", theme: "貢献意識、顧客満足度、責任感、長期的な視点。",
+    kpiRow: "継続率", unit: "%",
+    q: ["商品を購入したお客様が成果を出せるようにサポートしていますか？",
+        "購入後のお客様の満足度や変化を定期的に確認していますか？",
+        "お客様が次のステージに進むための継続商品やサービスがありますか？",
+        "一度購入したお客様が、再購入や継続契約をしてくれていますか？",
+        "継続率・リピート率・LTVを把握し、長期的な売上をつくれていますか？"] },
+  { key: "拡散",   mind: "心", color: "#2E9E4F", soft: "#D6F1DE", title: "拡散力鑑定", sub: "感動を生み出し、口コミや紹介を広げる力",
+    kpi: "紹介率・口コミ数・SNSシェア数", theme: "愛と感謝、応援される力、感動の提供、豊かさの循環。",
+    kpiRow: "紹介率", unit: "%",
+    q: ["お客様の期待を超えるサービスを提供し、感動や喜びを生み出していますか？",
+        "お客様から感謝のメッセージや喜びの声をいただいていますか？",
+        "お客様が自発的にSNSや口コミで商品を紹介してくれていますか？",
+        "紹介キャンペーンやアンバサダーなど、紹介が生まれる仕組みがありますか？",
+        "既存のお客様からの紹介によって、新しいお客様が継続的に増えていますか？"] }
+];
+const CIRCLED = ["①","②","③","④","⑤","⑥"];
+const PER = 5, TOTAL = AREAS.length * PER;
+// 診断基準（資料の暫定基準。総合点で判定）
+const CRITERIA = [
+  { min: 21, max: 30, pct: "84〜100%", name: "売上循環・仕組み化ステージ" },
+  { min: 16, max: 20, pct: "64〜80%",  name: "成長・強化ステージ" },
+  { min: 11, max: 15, pct: "44〜60%",  name: "改善・実践ステージ" },
+  { min: 6,  max: 10, pct: "24〜40%",  name: "重点コーチングステージ" },
+  { min: 1,  max: 5,  pct: "20%",      name: "基盤構築ステージ" }
+];
+const KEY = "urijage-rokubosei-v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+let state = { answers: Array(TOTAL).fill(null), kpi: {}, sim: null, idx: 0, done: false, info: {}, records: [], cur: null };
+const SIM_DEFAULT = { leads: 100, price: 10, rates: [[30, 50], [50, 70], [20, 40]] }; // 万円・%
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.answers && s.answers.length === TOTAL) state = Object.assign(state, s); } catch (e) {}
+if (!state.sim) state.sim = JSON.parse(JSON.stringify(SIM_DEFAULT));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+// ロードマップ
+$("road").innerHTML = AREAS.map((a, i) =>
+  `<span class="step" style="--c:${a.color};--cs:${a.soft}">${CIRCLED[i]} ${a.key}</span>` + (i < 5 ? '<span class="arrow">→</span>' : '<span class="arrow">→ ① 新たな集客の循環</span>')).join("");
+
+// 設問（1問ずつ表示）
+function showWiz(on) { $("wiz-card").hidden = !on; $("wiz-start").hidden = on; }
+function setMode(result) {
+  state.done = result; save();
+  document.body.classList.toggle("wiz-mode", !result);
+  if (!result) { const any = state.answers.some(a => a !== null); $("btn-start").textContent = any ? "最初からやり直す" : "鑑定をはじめる"; $("btn-resume").hidden = !any; }
+}
+function renderQ() {
+  const i = state.idx, ai = Math.floor(i / PER), a = AREAS[ai], q = a.q[i % PER], v = state.answers[i];
+  const w = $("wq"); w.style.setProperty("--c", a.color); w.style.setProperty("--cs", a.soft);
+  w.style.animation = "none"; void w.offsetWidth; w.style.animation = "";
+  $("wq-area").textContent = CIRCLED[ai] + " " + a.title + "（" + a.mind + "）";
+  $("wq-sub").textContent = a.sub;
+  $("wq-no").textContent = "Q" + (i + 1);
+  $("wq-text").textContent = q;
+  $("wq-kpi").textContent = a.kpi;
+  $("btn-yes").classList.toggle("on", v === true);
+  $("btn-no").classList.toggle("on", v === false);
+  $("btn-back").disabled = i === 0;
+  $("btn-finish").hidden = state.answers.some(x => x === null);
+  render();
+}
+function goQ(i) { state.idx = Math.max(0, Math.min(TOTAL - 1, i)); save(); showWiz(true); renderQ(); }
+function answerQ(v) {
+  state.answers[state.idx] = v; save();
+  const open = state.answers.findIndex((x, k) => x === null && k > state.idx);
+  const first = state.answers.indexOf(null);
+  if (open !== -1) goQ(open);
+  else if (first !== -1) goQ(first);
+  else finish();
+}
+function finish() { if (!state.info.date) state.info.date = todayISO(); if (!state.info.next) state.info.next = addMonthISO(state.info.date) + "T10:00"; fillInfo(); setMode(true); $("wiz-card").hidden = true; $("wiz-start").hidden = true; render(); $("sim").scrollIntoView({ behavior: "smooth" }); }
+$("btn-yes").onclick = () => answerQ(true);
+$("btn-no").onclick = () => answerQ(false);
+$("btn-back").onclick = () => goQ(state.idx - 1);
+$("btn-finish").onclick = finish;
+$("btn-start").onclick = () => {
+  if (state.answers.some(a => a !== null) && !confirm("これまでの回答を消して、最初からやり直します。よろしいですか？")) return;
+  state.answers = Array(TOTAL).fill(null); state.info = {}; state.cur = null; fillInfo(); updateLabel(); setMode(false); goQ(0); $("wiz-card").scrollIntoView({ behavior: "smooth", block: "center" });
+};
+$("btn-resume").onclick = () => { const f = state.answers.indexOf(null); setMode(false); goQ(f === -1 ? 0 : f); };
+$("btn-review").onclick = () => { markBack(); setMode(false); goQ(0); $("check").scrollIntoView({ behavior: "smooth" }); };
+document.addEventListener("keydown", e => {
+  if ($("wiz-card").hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "y") answerQ(true); else if (k === "n") answerQ(false); else if (e.key === "ArrowLeft") goQ(state.idx - 1);
+});
+
+const areaScore = ai => state.answers.slice(ai * PER, ai * PER + PER).filter(a => a === true).length;
+
+function chartSVG(list) {
+  const cx = 200, cy = 190, R = 130, f = n => n.toFixed(1);
+  const pt = (i, r) => { const a = (-90 + i * 60) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const poly = r => list.map((_, i) => pt(i, r).map(f).join(",")).join(" ");
+  let s = "";
+  for (let k = 1; k <= PER; k++) s += `<polygon points="${poly(R * k / PER)}" fill="none" stroke="#D8D0D6" stroke-width="1"/>`;
+  list.forEach((_, i) => { const [x, y] = pt(i, R); s += `<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" stroke="#D8D0D6"/>`; });
+  const tri = st => [0, 2, 4].map(k => pt(st + k, R).map(f).join(",")).join(" ");
+  s += `<polygon points="${tri(0)}" fill="none" stroke="#666" stroke-width="1.5"/><polygon points="${tri(1)}" fill="none" stroke="#666" stroke-width="1.5"/>`;
+  for (let k = 0; k <= PER; k++) s += `<text x="${cx - 8}" y="${f(cy - R * k / PER + 4)}" font-size="11" text-anchor="end" fill="#666">${k}</text>`;
+  const pts = list.map((a, i) => pt(i, R * a.score / PER));
+  s += `<polygon points="${pts.map(p => p.map(f).join(",")).join(" ")}" fill="rgba(194,95,134,.22)" stroke="#C25F86" stroke-width="2.4" stroke-linejoin="round"/>`;
+  pts.forEach(([x, y]) => { s += `<circle cx="${f(x)}" cy="${f(y)}" r="4" fill="#C25F86"/>`; });
+  list.forEach((a, i) => {
+    const [x, y] = pt(i, R + 28);
+    s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="38" ry="16" fill="${a.soft}" stroke="${a.color}" stroke-width="2"/>`;
+    s += `<text x="${f(x)}" y="${f(y + 5)}" font-size="14" text-anchor="middle" fill="#222">${a.key}<tspan fill="${a.color}" font-weight="700">${CIRCLED[i]}</tspan></text>`;
+  });
+  return s;
+}
+
+function stageOf(total) { return CRITERIA.find(c => total >= c.min && total <= c.max); }
+
+function render() {
+  const answered = state.answers.filter(a => a !== null).length;
+  const list = AREAS.map((a, i) => Object.assign({}, a, { score: areaScore(i) }));
+  const total = list.reduce((n, a) => n + a.score, 0);
+  $("prog-text").textContent = answered + " / " + TOTAL + " 問";
+  $("prog-fill").style.width = (answered / TOTAL * 100) + "%";
+  $("chart").innerHTML = chartSVG(list);
+  $("r-total").textContent = total;
+  $("r-pct").textContent = Math.round(total / TOTAL * 100) + "%";
+  $("r-table").innerHTML = list.map((a, i) =>
+    `<tr><td><span class="dot" style="--c:${a.color}"></span>${a.key}（${a.mind}）</td><td class="c">${a.score} / ${PER}点</td></tr>`).join("");
+  const st = stageOf(total);
+  $("r-stage").textContent = answered === 0 ? "未回答" : st ? st.name : "基盤構築前（0点）";
+  const lo = Math.min(...list.map(a => a.score));
+  const lows = list.filter(a => a.score === lo);
+  $("r-priority").innerHTML = `<b>優先的に確認するコーチング領域</b><br>${lows.map(a => `${a.key}（${a.mind}）`).join("・")}<br>
+    <span class="note">最低スコア：${lo}点（達成度 ${Math.round(lo / PER * 100)}%）${answered < TOTAL ? "　※未回答があります" : ""}</span>`;
+  $("criteria").innerHTML = `<tr><th class="c">得点</th><th class="c">達成度</th><th>診断結果</th></tr>` + CRITERIA.map(c =>
+    `<tr class="${answered && total >= c.min && total <= c.max ? "cur" : ""}"><td class="c">${c.min}〜${c.max}点</td><td class="c">${c.pct}</td><td>${c.name}</td></tr>`).join("");
+}
+
+// KPI 表
+function renderKpi() {
+  const cols = ["先月", "今月", "来月目標"];
+  $("kpi-table").innerHTML = `<tr><th>領域</th><th>実測KPI</th>${cols.map(c => `<th class="c">${c}</th>`).join("")}</tr>` +
+    AREAS.map((a, i) => `<tr><td><span class="dot" style="--c:${a.color}"></span>${a.key}</td><td>${a.kpiRow}</td>` +
+      cols.map((_, j) => `<td><div class="unit"><input type="number" step="any" inputmode="decimal" data-k="${i}-${j}" value="${esc(state.kpi[i + "-" + j] ?? "")}"><span>${a.unit}</span></div></td>`).join("") + "</tr>").join("");
+}
+$("kpi-table").addEventListener("input", e => { const k = e.target.dataset.k; if (k) { state.kpi[k] = e.target.value; save(); } });
+
+// 売上シミュレーション
+const SIM_ROWS = ["ファン化率", "個別相談移行率", "成約率"];
+function renderSim() {
+  const s = state.sim;
+  $("sim-table").innerHTML = `<tr><th>項目</th><th class="c">改善前</th><th class="c">改善後</th></tr>
+    <tr><td>新規見込み客数（集客数）</td><td colspan="2"><div class="unit"><input type="number" min="0" data-s="leads" value="${s.leads}"><span>人（改善前後で同じ）</span></div></td></tr>
+    <tr><td>客単価</td><td colspan="2"><div class="unit"><input type="number" min="0" step="any" data-s="price" value="${s.price}"><span>万円</span></div></td></tr>` +
+    SIM_ROWS.map((r, i) => `<tr><td>${r}</td>` + [0, 1].map(j =>
+      `<td><div class="unit"><input type="number" min="0" max="100" step="any" data-s="r${i}-${j}" value="${s.rates[i][j]}"><span>%</span></div></td>`).join("") + "</tr>").join("");
+  calcSim();
+}
+function calcSim() {
+  const s = state.sim, one = j => s.leads * s.rates.reduce((p, r) => p * (r[j] / 100), 1) * s.price;
+  const b = one(0), a = one(1), fmt = n => (Math.round(n * 10) / 10).toLocaleString("ja-JP") + "万円";
+  $("m-before").textContent = fmt(b); $("m-after").textContent = fmt(a);
+  $("m-times").textContent = b > 0 ? "売上 約" + (a / b).toFixed(2) + "倍" : "";
+}
+$("sim-table").addEventListener("input", e => {
+  const k = e.target.dataset.s; if (!k) return;
+  const v = parseFloat(e.target.value) || 0;
+  if (k === "leads" || k === "price") state.sim[k] = v;
+  else { const m = k.match(/^r(\d)-(\d)$/); state.sim.rates[+m[1]][+m[2]] = v; }
+  save(); calcSim();
+});
+
+// 改善計画のたたき台
+$("btn-plan").onclick = () => {
+  const list = AREAS.map((a, i) => Object.assign({}, a, { score: areaScore(i), idx: i }));
+  const total = list.reduce((n, a) => n + a.score, 0), st = stageOf(total);
+  const order = list.slice().sort((a, b) => a.score - b.score);
+  const lows = order.filter(a => a.score === order[0].score);
+  const noQs = a => state.answers.slice(a.idx * PER, a.idx * PER + PER)
+    .map((v, i) => v === true ? null : "　・Q" + (a.idx * PER + i + 1) + " " + a.q[i] + (v === null ? "（未回答）" : "")).filter(Boolean);
+  let t = `【六芒星鑑定 改善計画】\n総合診断スコア：${total} / ${TOTAL}点（達成度 ${Math.round(total / TOTAL * 100)}%）${st ? "／" + st.name : ""}\n`;
+  t += list.map(a => `${a.key}（${a.mind}）${a.score}/${PER}`).join("　") + "\n\n";
+  t += `■ 優先的に確認する領域：${lows.map(a => a.key + "（" + a.mind + "）").join("・")}\n`;
+  (lows.length > 3 ? order.slice(0, 3) : lows).forEach(a => {
+    t += `\n▼ ${a.key}（${a.mind}）\n　コーチングテーマ：${a.theme}\n　確認するKPI：${a.kpi}\n　見直したい質問（NOだった項目）：\n${noQs(a).join("\n") || "　・（すべてYES）"}\n　来月の目標：＿＿＿＿＿＿＿＿＿＿\n　行動計画　毎日：＿＿＿＿＿　毎週：＿＿＿＿＿　毎月：＿＿＿＿＿\n`;
+  });
+  t += "\n■ 次のステップ\n　1. 実際のKPI（先月・今月）を入力して数字を確認する\n　2. 来月の売上目標と6つのKPI目標を設定する\n　3. 1ヶ月後に再鑑定する\n";
+  $("plan").value = t; $("plan").hidden = false; $("plan-btns").hidden = false;
+  $("plan").scrollIntoView({ block: "center" });
+};
+$("btn-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("plan").value); $("btn-copy").textContent = "コピーしました"; }
+  catch (e) { $("plan").select(); document.execCommand("copy"); }
+  setTimeout(() => { $("btn-copy").textContent = "計画をコピー"; }, 1500);
+};
+$("btn-print").onclick = () => window.print();
+$("btn-reset").onclick = () => {
+  if (!confirm("回答とKPIの入力をすべて消します。よろしいですか？")) return;
+  state = { answers: Array(TOTAL).fill(null), kpi: {}, sim: JSON.parse(JSON.stringify(SIM_DEFAULT)), idx: 0, done: false, info: {}, records: state.records, cur: null };
+  fillInfo(); updateLabel();
+  setMode(false); showWiz(false); window.scrollTo({ top: $("check").offsetTop - 10 });
+  save(); $("plan").value = ""; $("plan").hidden = true; $("plan-btns").hidden = true; render(); renderKpi(); renderSim();
+};
+
+
+// ---------- 前の場所に戻る ----------
+let backPos = null;
+function markBack() {
+  backPos = { y: window.scrollY, done: !!state.done, idx: state.idx, wiz: !$("wiz-card").hidden, cal: !$("cal-panel").hidden,
+    snap: JSON.stringify({ answers: state.answers, kpi: state.kpi, info: state.info, cur: state.cur }) };
+  $("btn-back-pos").hidden = false;
+}
+$("btn-back-pos").onclick = () => {
+  if (!backPos) return;
+  const b = backPos, sn = JSON.parse(b.snap); backPos = null; $("btn-back-pos").hidden = true;
+  state.answers = sn.answers; state.kpi = sn.kpi; state.info = sn.info; state.cur = sn.cur;
+  fillInfo(); updateLabel();
+  if (b.done) { setMode(true); $("wiz-card").hidden = true; $("wiz-start").hidden = true; }
+  else { setMode(false); if (b.wiz) goQ(b.idx); else showWiz(false); }
+  $("cal-panel").hidden = !b.cal; $("btn-calendar").setAttribute("aria-expanded", String(b.cal)); if (b.cal) renderCalendar();
+  render(); renderKpi();
+  requestAnimationFrame(() => window.scrollTo({ top: b.y, behavior: "smooth" }));
+};
+
+// ---------- お客様の記録・カレンダー ----------
+const todayISO = () => new Date().toLocaleDateString("sv-SE");
+function addMonthISO(iso) { const d = new Date(iso + "T00:00:00"); d.setMonth(d.getMonth() + 1); return d.toLocaleDateString("sv-SE"); }
+const INFO = { name: "i-name", date: "i-date", next: "i-next", memo: "i-memo" };
+function fillInfo() { Object.keys(INFO).forEach(k => { $(INFO[k]).value = state.info[k] || ""; }); $("btn-rec-del").hidden = !state.cur; }
+function updateLabel() { const r = state.records.find(x => x.id === state.cur); $("cur-label").textContent = r ? "記録を開いています：" + (r.name || "（お名前なし）") + "様 " + r.date : ""; $("btn-rec-del").hidden = !state.cur; }
+Object.keys(INFO).forEach(k => $(INFO[k]).addEventListener("input", e => { state.info[k] = e.target.value; save(); }));
+
+const dayOf = iso => (iso || "").slice(0, 10);
+const timeOf = iso => (iso && iso.length > 10) ? iso.slice(11, 16) : "";
+const fmtJa = iso => { if (!iso) return ""; const d = new Date(dayOf(iso) + "T00:00:00"); return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + "日月火水木金土"[d.getDay()] + "）" + timeOf(iso); };
+function snapshot() {
+  const scores = AREAS.map((_, i) => areaScore(i));
+  return { id: state.cur || ("r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
+    name: (state.info.name || "").trim(), date: state.info.date || todayISO(), next: state.info.next || "", memo: state.info.memo || "",
+    answers: state.answers.slice(), kpi: Object.assign({}, state.kpi), scores, total: scores.reduce((a, b) => a + b, 0), savedAt: Date.now() };
+}
+function saveRecord() {
+  if (state.answers.includes(null)) { $("rec-msg").textContent = "未回答の質問があります。"; return; }
+  const r = snapshot(); const i = state.records.findIndex(x => x.id === r.id);
+  if (i >= 0) state.records[i] = r; else state.records.push(r);
+  state.cur = r.id; save(); updateLabel(); renderCalendar();
+  $("rec-msg").textContent = "記録しました（" + (r.name || "お名前なし") + "様・" + r.total + "点）。カレンダーに表示されます。";
+}
+function openRecord(id) {
+  const r = state.records.find(x => x.id === id); if (!r) return;
+  if (!backPos) markBack();
+  state.answers = r.answers.slice(); state.kpi = Object.assign({}, r.kpi || {}); state.cur = r.id;
+  state.info = { name: r.name, date: r.date, next: r.next, memo: r.memo };
+  fillInfo(); updateLabel(); setMode(true); $("wiz-card").hidden = true; $("wiz-start").hidden = true;
+  render(); renderKpi(); closeCal(); $("sim").scrollIntoView({ behavior: "smooth" });
+}
+$("btn-rec-save").onclick = saveRecord;
+$("btn-rec-new").onclick = () => {
+  if (state.cur === null && !state.answers.includes(null) && !confirm("今の鑑定はまだ記録されていません。記録せずに次のお客様へ進みますか？")) return;
+  state.answers = Array(TOTAL).fill(null); state.kpi = {}; state.info = {}; state.cur = null; $("rec-msg").textContent = "";
+  fillInfo(); updateLabel(); renderKpi(); setMode(false); showWiz(false); render(); $("check").scrollIntoView({ behavior: "smooth" });
+};
+$("btn-rec-del").onclick = () => {
+  if (!confirm("この鑑定記録を削除します。よろしいですか？")) return;
+  state.records = state.records.filter(x => x.id !== state.cur); state.cur = null; save(); updateLabel(); renderCalendar(); $("rec-msg").textContent = "削除しました。";
+};
+
+let calMonth = null;
+function calEvents() {
+  const ev = [];
+  state.records.forEach(r => {
+    ev.push({ day: dayOf(r.date), kind: "s", r, label: (r.name || "お客様") + " " + r.total + "点" });
+    if (r.next) ev.push({ day: dayOf(r.next), kind: "r", r, label: (timeOf(r.next) + " " + (r.name || "お客様")).trim() });
+  });
+  return ev;
+}
+function renderCalendar() {
+  if (!calMonth) { const d = new Date(); calMonth = new Date(d.getFullYear(), d.getMonth(), 1); }
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  $("cal-title").textContent = y + "年" + (m + 1) + "月";
+  const ev = calEvents(), today = todayISO(), start = new Date(y, m, 1 - new Date(y, m, 1).getDay());
+  let html = "日月火水木金土".split("").map((w, i) => `<div class="wd${i === 0 ? " sun" : i === 6 ? " sat" : ""}">${w}</div>`).join("");
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), iso = d.toLocaleDateString("sv-SE");
+    if (i >= 35 && d.getMonth() !== m) break;
+    const evs = ev.filter(e => e.day === iso).sort((a, b) => (a.kind + timeOf(a.r.next)).localeCompare(b.kind + timeOf(b.r.next)));
+    html += `<div class="${[d.getMonth() !== m ? "out" : "", iso === today ? "today" : "", d.getDay() === 0 ? "sun" : d.getDay() === 6 ? "sat" : ""].join(" ")}"><span class="dn">${d.getDate()}</span>` +
+      evs.map(e => `<button class="cal-ev ${e.kind}" data-id="${e.r.id}" title="${esc((e.kind === "r" ? "次回のご予約 " : "鑑定 ") + e.label)}">${esc(e.label)}</button>`).join("") + "</div>";
+  }
+  $("cal-grid").innerHTML = html;
+  const now = new Date().toLocaleString("sv-SE").slice(0, 16).replace(" ", "T");
+  const up = state.records.filter(r => r.next && r.next >= now.slice(0, r.next.length)).sort((a, b) => a.next.localeCompare(b.next));
+  $("cal-upcoming").innerHTML = up.length ? up.map(r => `<li><span class="when">${fmtJa(r.next)}</span><span class="who">${esc(r.name || "お客様")}様（前回 ${r.total}点）</span><button class="btn small" data-id="${r.id}">記録を開く</button></li>`).join("") : '<li class="empty">これからのご予約はありません。</li>';
+  const all = state.records.slice().sort((a, b) => b.date.localeCompare(a.date));
+  $("cal-records").innerHTML = all.length ? all.map(r => `<li><span class="when">${fmtJa(r.date)}</span><span class="who">${esc(r.name || "お客様")}様　${r.total}点（${AREAS.map((a, i) => a.key + r.scores[i]).join("・")}）</span><button class="btn small" data-id="${r.id}">開く</button></li>`).join("") : '<li class="empty">まだ記録がありません。鑑定のあと「この鑑定を記録する」を押すと、ここに並びます。</li>';
+  $("record-count").textContent = "記録 " + state.records.length + " 件";
+}
+function closeCal() { $("cal-panel").hidden = true; $("btn-calendar").setAttribute("aria-expanded", "false"); }
+$("btn-calendar").onclick = () => {
+  const open = $("cal-panel").hidden; if (open) markBack(); $("cal-panel").hidden = !open; $("btn-calendar").setAttribute("aria-expanded", String(open));
+  if (open) { calMonth = null; renderCalendar(); }
+};
+$("cal-prev").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCalendar(); };
+$("cal-next").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCalendar(); };
+$("cal-today").onclick = () => { calMonth = null; renderCalendar(); };
+["cal-grid", "cal-upcoming", "cal-records"].forEach(id => $(id).addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) openRecord(b.dataset.id); }));
+$("btn-export").onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: "urijage-rokubosei", version: 1, records: state.records }, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "六芒星鑑定-記録-" + todayISO() + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$("import-file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.records)) throw 0;
+    const ok = d.records.filter(r => r && r.id && Array.isArray(r.answers) && r.answers.length === TOTAL && /^\d{4}-\d{2}-\d{2}/.test(r.date || ""));
+    ok.forEach(r => { r.scores = AREAS.map((_, i) => r.answers.slice(i * PER, i * PER + PER).filter(a => a === true).length); r.total = r.scores.reduce((a, b) => a + b, 0); const i = state.records.findIndex(x => x.id === r.id); if (i >= 0) state.records[i] = r; else state.records.push(r); });
+    save(); renderCalendar(); alert(ok.length + " 件の記録を読み込みました。");
+  } catch (err) { alert("このファイルは読み込めませんでした。"); }
+  e.target.value = "";
+};
+
+render(); renderKpi(); renderSim(); fillInfo(); updateLabel();
+if (state.done && !state.answers.includes(null)) { document.body.classList.remove("wiz-mode"); showWiz(false); $("wiz-start").hidden = true; }
+else { setMode(false); showWiz(false); }
+</script>
+</body>
+</html>
