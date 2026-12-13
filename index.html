@@ -150,6 +150,33 @@
   @media (max-width: 760px) { .rec-grid { grid-template-columns: 1fr; } .cal-grid > div { min-height: 64px; padding: 2px; } .cal-ev { font-size: 10px; padding: 0 2px; } }
   #btn-back-pos { position: fixed; left: 14px; bottom: 14px; z-index: 20; box-shadow: 0 6px 20px rgba(194,95,134,.35); background: #fff; }
   .roadmap-fig { margin: 18px 0 0; } .roadmap-fig img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  /* 改善計画書 */
+  .plandoc { position: fixed; inset: 0; z-index: 50; background: #F4EFF3; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .plandoc-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+  .plandoc-sheet { max-width: 800px; margin: 16px auto 60px; background: #fff; padding: 28px 26px; border-radius: 6px; box-shadow: 0 4px 24px rgba(0,0,0,.1); font-size: 15px; line-height: 1.7; }
+  .plandoc-sheet h1 { text-align: center; font-size: 23px; margin: 0 0 4px; }
+  .plandoc-sheet .sub { text-align: center; color: var(--muted); margin: 0 0 16px; font-size: 13px; }
+  .plandoc-sheet h2 { font-size: 17px; margin: 22px 0 8px; padding: 4px 10px; border-left: 5px solid var(--accent); background: var(--accent-soft); }
+  .plandoc-sheet table { margin: 4px 0; font-size: 14px; } .plandoc-sheet th { width: 8.5em; white-space: nowrap; }
+  .pd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }
+  .pd-bar { height: 10px; border-radius: 99px; background: #F1E8EE; overflow: hidden; min-width: 80px; } .pd-bar i { display: block; height: 100%; background: var(--c); }
+  .pd-area { border: 2px solid var(--c); border-radius: 12px; padding: 10px 14px 12px; margin: 12px 0; break-inside: avoid; }
+  .pd-area h3 { font-size: 17px; margin: 0 0 4px; } .pd-area ul { margin: 2px 0 6px; padding-left: 1.3em; }
+  .pd-in { min-height: 1.8em; padding: 4px 8px; background: #F3F1F4; border-radius: 6px; border-bottom: 1px solid #CBC4CB; outline: none; white-space: pre-wrap; }
+  .pd-in:focus { background: #FFF8E1; } .pd-in:empty::before { content: attr(data-ph); color: #A59DA8; }
+  .pd-row { display: grid; grid-template-columns: 5.5em 1fr; gap: 6px 8px; align-items: start; margin: 4px 0; font-size: 14px; }
+  .pd-row > span { padding-top: 4px; color: var(--muted); }
+  body.plan-open { overflow: hidden; }
+  @media (max-width: 760px) { .pd-two { grid-template-columns: 1fr; } .plandoc-sheet { padding: 18px 14px; margin: 8px; } }
+  @media print {
+    body.plan-open { overflow: visible; }
+    body.plan-open > *:not(#plan-doc) { display: none !important; }
+    .plandoc { position: static; background: #fff; overflow: visible; }
+    .plandoc-bar { display: none !important; }
+    .plandoc-sheet { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+    .pd-in { background: none; border-bottom: 1px solid #999; }
+    @page { margin: 12mm; }
+  }
   ol.flow { counter-reset: s; list-style: none; padding: 0; margin: 0; }
   ol.flow li { counter-increment: s; position: relative; padding: 10px 12px 10px 52px; margin: 8px 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
   ol.flow li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 30px; height: 30px; border-radius: 50%;
@@ -264,13 +291,11 @@
     </div>
     <div class="priority" id="r-priority"></div>
     <div class="btns">
-      <button class="btn primary" id="btn-plan">鑑定結果から改善計画を作成する</button>
+      <button class="btn primary" id="btn-plan">改善計画書を見る</button>
       <button class="btn" id="btn-review">回答を見直す</button>
       <button class="btn" id="btn-print">印刷・PDF保存</button>
       <button class="btn" id="btn-reset">リセット</button>
     </div>
-    <textarea id="plan" placeholder="「改善計画を作成する」を押すと、ここに結果をもとにした計画のたたき台が出ます。自由に書き換えられます。" hidden></textarea>
-    <div class="btns" id="plan-btns" hidden><button class="btn" id="btn-copy">計画をコピー</button></div>
 
     <h3 style="margin-top:26px">各領域の鑑定基準</h3>
     <div class="scroll"><table id="criteria"></table></div>
@@ -315,6 +340,15 @@
   </section>
 </main>
 <button class="btn" id="btn-back-pos" hidden>↩ 前の場所に戻る</button>
+<div id="plan-doc" class="plandoc" hidden>
+  <div class="plandoc-bar">
+    <button class="btn small" id="pd-close">← 戻る</button>
+    <button class="btn small primary" id="pd-print">印刷・PDF保存</button>
+    <button class="btn small" id="pd-copy">文章をコピー</button>
+    <span class="note">灰色の欄は、そのまま書き込めます（自動で保存されます）</span>
+  </div>
+  <article class="plandoc-sheet" id="pd-sheet"></article>
+</div>
 <footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です</footer>
 
 <script>
@@ -383,7 +417,7 @@ const KEY = "urijage-rokubosei-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-let state = { answers: Array(TOTAL).fill(null), kpi: {}, sim: null, idx: 0, done: false, info: {}, records: [], cur: null };
+let state = { answers: Array(TOTAL).fill(null), kpi: {}, sim: null, idx: 0, done: false, info: {}, records: [], cur: null, plan: {} };
 const SIM_DEFAULT = { leads: 100, price: 10, rates: [[30, 50], [50, 70], [20, 40]] }; // 万円・%
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.answers && s.answers.length === TOTAL) state = Object.assign(state, s); } catch (e) {}
 if (!state.sim) state.sim = JSON.parse(JSON.stringify(SIM_DEFAULT));
@@ -432,7 +466,7 @@ $("btn-back").onclick = () => goQ(state.idx - 1);
 $("btn-finish").onclick = finish;
 $("btn-start").onclick = () => {
   if (state.answers.some(a => a !== null) && !confirm("これまでの回答を消して、最初からやり直します。よろしいですか？")) return;
-  state.answers = Array(TOTAL).fill(null); state.info = {}; state.cur = null; fillInfo(); updateLabel(); setMode(false); goQ(0); $("wiz-card").scrollIntoView({ behavior: "smooth", block: "center" });
+  state.answers = Array(TOTAL).fill(null); state.info = {}; state.plan = {}; state.cur = null; fillInfo(); updateLabel(); setMode(false); goQ(0); $("wiz-card").scrollIntoView({ behavior: "smooth", block: "center" });
 };
 $("btn-resume").onclick = () => { const f = state.answers.indexOf(null); setMode(false); goQ(f === -1 ? 0 : f); };
 $("btn-review").onclick = () => { markBack(); setMode(false); goQ(0); $("check").scrollIntoView({ behavior: "smooth" }); };
@@ -524,36 +558,90 @@ $("sim-table").addEventListener("input", e => {
   save(); calcSim();
 });
 
-// 改善計画のたたき台
-$("btn-plan").onclick = () => {
+// ---------- 改善計画書 ----------
+function planModel() {
   const list = AREAS.map((a, i) => Object.assign({}, a, { score: areaScore(i), idx: i }));
-  const total = list.reduce((n, a) => n + a.score, 0), st = stageOf(total);
-  const order = list.slice().sort((a, b) => a.score - b.score);
+  const total = list.reduce((n, a) => n + a.score, 0);
+  const order = list.slice().sort((a, b) => a.score - b.score || a.idx - b.idx);
   const lows = order.filter(a => a.score === order[0].score);
-  const noQs = a => state.answers.slice(a.idx * PER, a.idx * PER + PER)
-    .map((v, i) => v === true ? null : "　・Q" + (a.idx * PER + i + 1) + " " + a.q[i] + (v === null ? "（未回答）" : v === "?" ? "（わからない）" : "")).filter(Boolean);
-  let t = `【六芒星鑑定 改善計画】\n総合診断スコア：${total} / ${TOTAL}点（達成度 ${Math.round(total / TOTAL * 100)}%）${st ? "／" + st.name : ""}\n`;
-  t += list.map(a => `${a.key}（${a.mind}）${a.score}/${PER}`).join("　") + "\n\n";
-  t += `■ 優先的に確認する領域：${lows.map(a => a.key + "（" + a.mind + "）").join("・")}\n`;
-  (lows.length > 3 ? order.slice(0, 3) : lows).forEach(a => {
-    t += `\n▼ ${a.key}（${a.mind}）\n　コーチングテーマ：${a.theme}\n　確認するKPI：${a.kpi}\n　見直したい質問（NOだった項目）：\n${noQs(a).join("\n") || "　・（すべてYES）"}\n　来月の目標：＿＿＿＿＿＿＿＿＿＿\n　行動計画　毎日：＿＿＿＿＿　毎週：＿＿＿＿＿　毎月：＿＿＿＿＿\n`;
+  const focus = (lows.length > 3 ? order.slice(0, 3) : lows).slice().sort((a, b) => a.idx - b.idx);
+  const weak = a => state.answers.slice(a.idx * PER, a.idx * PER + PER)
+    .map((v, i) => v === true ? null : { no: a.idx * PER + i + 1, q: a.q[i], tag: v === null ? "未回答" : v === "?" ? "わからない" : "NO" }).filter(Boolean);
+  return { list, total, st: stageOf(total), lows, focus, weak };
+}
+const P = k => state.plan[k] || "";
+function planText() {
+  const m = planModel(), blank = "＿＿＿＿＿＿＿＿";
+  let t = "【売上アップSC®コーチング 改善計画書】\n";
+  t += `お客様：${state.info.name || "　"}様${state.info.email ? "（" + state.info.email + "）" : ""}　鑑定日：${state.info.date || ""}\n`;
+  t += `総合診断スコア：${m.total} / ${TOTAL}点（達成度 ${Math.round(m.total / TOTAL * 100)}%）${m.st ? "／" + m.st.name : ""}\n`;
+  t += m.list.map(a => `${a.key}（${a.mind}）${a.score}/${PER}`).join("　") + "\n";
+  t += `\n■ 来月の売上目標：${P("sales") || blank}\n`;
+  t += `■ 優先的に確認する領域：${m.lows.map(a => a.key + "（" + a.mind + "）").join("・")}\n`;
+  m.focus.forEach(a => {
+    const w = m.weak(a);
+    t += `\n▼ ${a.key}（${a.mind}）${a.score}/${PER}点\n　コーチングテーマ：${a.theme}\n　見るところ（KPI）：${a.kpi}\n`;
+    t += "　見直したい質問：\n" + (w.length ? w.map(x => `　・Q${x.no} ${x.q}（${x.tag}）`).join("\n") : "　・（すべてYES）") + "\n";
+    t += `　来月の目標：${P(a.idx + "-goal") || blank}\n　行動計画　毎日：${P(a.idx + "-daily") || blank}　毎週：${P(a.idx + "-weekly") || blank}　毎月：${P(a.idx + "-monthly") || blank}\n`;
   });
-  t += "\n■ 次のステップ\n　1. 実際のKPI（先月・今月）を入力して数字を確認する\n　2. 来月の売上目標と6つのKPI目標を設定する\n　3. 1ヶ月後に再鑑定する\n";
-  $("plan").value = t; $("plan").hidden = false; $("plan-btns").hidden = false;
-  $("plan").scrollIntoView({ block: "center" });
+  t += `\n■ 再鑑定：${state.info.next ? fmtJa(state.info.next) : "1ヶ月後"}\n`;
+  if (state.info.memo) t += `■ メモ：${state.info.memo}\n`;
+  return t;
+}
+const pdIn = (key, ph) => `<div class="pd-in" contenteditable="true" data-p="${key}" data-ph="${ph}">${esc(P(key))}</div>`;
+function renderPlanDoc() {
+  const m = planModel(), info = state.info;
+  const kpiVals = a => [0, 1, 2].map(j => (state.kpi[a.idx + "-" + j] ?? "") === "" ? "―" : esc(state.kpi[a.idx + "-" + j]) + a.unit);
+  $("pd-sheet").innerHTML = `
+    <h1>売上アップSC®コーチング　改善計画書</h1>
+    <p class="sub">六芒星鑑定の結果から、売上のボトルネックと次の一歩をまとめました</p>
+    <table>
+      <tr><th>お名前</th><td>${esc(info.name || "")} 様${info.email ? "　<small>" + esc(info.email) + "</small>" : ""}</td><th>鑑定日</th><td>${esc(info.date || "")}</td></tr>
+      <tr><th>総合スコア</th><td><b>${m.total}</b> / ${TOTAL}点（${Math.round(m.total / TOTAL * 100)}%）</td><th>ステージ</th><td>${m.st ? esc(m.st.name) : "―"}</td></tr>
+    </table>
+    <h2>六芒星のバランス</h2>
+    <div class="pd-two">
+      <svg viewBox="0 0 400 380" role="img" aria-label="六芒星バランスチャート" style="width:100%;height:auto">${chartSVG(m.list)}</svg>
+      <table>${m.list.map(a => `<tr><td style="white-space:nowrap"><span class="dot" style="--c:${a.color}"></span>${a.key}（${a.mind}）</td><td><div class="pd-bar" style="--c:${a.color}"><i style="width:${a.score / PER * 100}%"></i></div></td><td class="c" style="white-space:nowrap">${a.score} / ${PER}</td></tr>`).join("")}</table>
+    </div>
+    <h2>来月の売上目標</h2>
+    ${pdIn("sales", "例：月商 ○○万円")}
+    <h2>優先的に取り組む領域：${m.lows.map(a => a.key + "（" + a.mind + "）").join("・")}</h2>
+    ${m.focus.map(a => { const w = m.weak(a); return `
+    <div class="pd-area" style="--c:${a.color}">
+      <h3><span class="dot" style="--c:${a.color}"></span>${CIRCLED[a.idx]} ${a.key}（${a.mind}）　${a.score} / ${PER}点</h3>
+      <div class="pd-row"><span>テーマ</span><div>${a.theme}</div></div>
+      <div class="pd-row"><span>見るところ<br>（KPI）</span><div>${a.kpi}<br><small>${a.kpiRow}：先月 ${kpiVals(a)[0]}／今月 ${kpiVals(a)[1]}／来月目標 ${kpiVals(a)[2]}</small></div></div>
+      <div class="pd-row"><span>見直したい質問</span><div>${w.length ? "<ul>" + w.map(x => `<li>Q${x.no} ${esc(x.q)}（${x.tag}）</li>`).join("") + "</ul>" : "すべて YES でした"}</div></div>
+      <div class="pd-row"><span>来月の目標</span>${pdIn(a.idx + "-goal", "この領域の来月の目標")}</div>
+      <div class="pd-row"><span>毎日</span>${pdIn(a.idx + "-daily", "毎日やること")}</div>
+      <div class="pd-row"><span>毎週</span>${pdIn(a.idx + "-weekly", "毎週やること")}</div>
+      <div class="pd-row"><span>毎月</span>${pdIn(a.idx + "-monthly", "毎月やること")}</div>
+    </div>`; }).join("")}
+    <h2>これからの流れ</h2>
+    <ol style="margin:4px 0;padding-left:1.4em"><li>実際のKPI（先月・今月）の数字を確認する</li><li>来月の売上目標と6つのKPI目標を決める</li><li>毎日・毎週・毎月の行動を実践する</li><li><b>再鑑定：${info.next ? esc(fmtJa(info.next)) : "1ヶ月後"}</b>（数字と行動の変化を確認）</li></ol>
+    ${info.memo ? `<h2>メモ</h2><div style="white-space:pre-wrap">${esc(info.memo)}</div>` : ""}
+    <p class="note" style="margin-top:20px;text-align:center">配点と診断基準は教材用の暫定基準です。／売上を追いかける経営から、売上が循環する経営へ。</p>`;
+}
+function openPlanDoc() { renderPlanDoc(); $("plan-doc").hidden = false; $("plan-doc").scrollTop = 0; document.body.classList.add("plan-open"); }
+function closePlanDoc() { $("plan-doc").hidden = true; document.body.classList.remove("plan-open"); }
+$("btn-plan").onclick = openPlanDoc;
+$("pd-close").onclick = closePlanDoc;
+$("pd-print").onclick = () => window.print();
+$("pd-sheet").addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.p; if (k) { state.plan[k] = e.target.innerText.replace(/\n$/, ""); save(); } });
+$("pd-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(planText()); $("pd-copy").textContent = "コピーしました"; }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = planText(); document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); $("pd-copy").textContent = "コピーしました"; }
+  setTimeout(() => { $("pd-copy").textContent = "文章をコピー"; }, 1500);
 };
-$("btn-copy").onclick = async () => {
-  try { await navigator.clipboard.writeText($("plan").value); $("btn-copy").textContent = "コピーしました"; }
-  catch (e) { $("plan").select(); document.execCommand("copy"); }
-  setTimeout(() => { $("btn-copy").textContent = "計画をコピー"; }, 1500);
-};
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("plan-doc").hidden) closePlanDoc(); });
 $("btn-print").onclick = () => window.print();
 $("btn-reset").onclick = () => {
   if (!confirm("回答とKPIの入力をすべて消します。よろしいですか？")) return;
-  state = { answers: Array(TOTAL).fill(null), kpi: {}, sim: JSON.parse(JSON.stringify(SIM_DEFAULT)), idx: 0, done: false, info: {}, records: state.records, cur: null };
+  state = { answers: Array(TOTAL).fill(null), kpi: {}, sim: JSON.parse(JSON.stringify(SIM_DEFAULT)), idx: 0, done: false, info: {}, records: state.records, cur: null, plan: {} };
   fillInfo(); updateLabel();
   setMode(false); showWiz(false); window.scrollTo({ top: $("check").offsetTop - 10 });
-  save(); $("plan").value = ""; $("plan").hidden = true; $("plan-btns").hidden = true; render(); renderKpi(); renderSim();
+  save(); render(); renderKpi(); renderSim();
 };
 
 
@@ -561,13 +649,13 @@ $("btn-reset").onclick = () => {
 let backPos = null;
 function markBack() {
   backPos = { y: window.scrollY, done: !!state.done, idx: state.idx, wiz: !$("wiz-card").hidden, cal: !$("cal-panel").hidden,
-    snap: JSON.stringify({ answers: state.answers, kpi: state.kpi, info: state.info, cur: state.cur }) };
+    snap: JSON.stringify({ answers: state.answers, kpi: state.kpi, info: state.info, plan: state.plan, cur: state.cur }) };
   $("btn-back-pos").hidden = false;
 }
 $("btn-back-pos").onclick = () => {
   if (!backPos) return;
   const b = backPos, sn = JSON.parse(b.snap); backPos = null; $("btn-back-pos").hidden = true;
-  state.answers = sn.answers; state.kpi = sn.kpi; state.info = sn.info; state.cur = sn.cur;
+  state.answers = sn.answers; state.kpi = sn.kpi; state.info = sn.info; state.plan = sn.plan || {}; state.cur = sn.cur;
   fillInfo(); updateLabel();
   if (b.done) { setMode(true); $("wiz-card").hidden = true; $("wiz-start").hidden = true; }
   else { setMode(false); if (b.wiz) goQ(b.idx); else showWiz(false); }
@@ -591,7 +679,7 @@ function snapshot() {
   const scores = AREAS.map((_, i) => areaScore(i));
   return { id: state.cur || ("r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
     name: (state.info.name || "").trim(), email: (state.info.email || "").trim(), date: state.info.date || todayISO(), next: state.info.next || "", memo: state.info.memo || "",
-    answers: state.answers.slice(), kpi: Object.assign({}, state.kpi), scores, total: scores.reduce((a, b) => a + b, 0), savedAt: Date.now() };
+    answers: state.answers.slice(), kpi: Object.assign({}, state.kpi), plan: Object.assign({}, state.plan), scores, total: scores.reduce((a, b) => a + b, 0), savedAt: Date.now() };
 }
 function saveRecord() {
   if (state.answers.includes(null)) { $("rec-msg").textContent = "未回答の質問があります。"; return; }
@@ -604,7 +692,7 @@ function saveRecord() {
 function openRecord(id) {
   const r = state.records.find(x => x.id === id); if (!r) return;
   if (!backPos) markBack();
-  state.answers = r.answers.slice(); state.kpi = Object.assign({}, r.kpi || {}); state.cur = r.id;
+  state.answers = r.answers.slice(); state.kpi = Object.assign({}, r.kpi || {}); state.plan = Object.assign({}, r.plan || {}); state.cur = r.id;
   state.info = { name: r.name, email: r.email || "", date: r.date, next: r.next, memo: r.memo };
   fillInfo(); updateLabel(); setMode(true); $("wiz-card").hidden = true; $("wiz-start").hidden = true;
   render(); renderKpi(); closeCal(); $("sim").scrollIntoView({ behavior: "smooth" });
@@ -612,7 +700,7 @@ function openRecord(id) {
 $("btn-rec-save").onclick = saveRecord;
 $("btn-rec-new").onclick = () => {
   if (state.cur === null && !state.answers.includes(null) && !confirm("今の鑑定はまだ記録されていません。記録せずに次のお客様へ進みますか？")) return;
-  state.answers = Array(TOTAL).fill(null); state.kpi = {}; state.info = {}; state.cur = null; $("rec-msg").textContent = "";
+  state.answers = Array(TOTAL).fill(null); state.kpi = {}; state.info = {}; state.plan = {}; state.cur = null; $("rec-msg").textContent = "";
   fillInfo(); updateLabel(); renderKpi(); setMode(false); showWiz(false); render(); $("check").scrollIntoView({ behavior: "smooth" });
 };
 $("btn-rec-del").onclick = () => {
