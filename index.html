@@ -80,7 +80,7 @@
   tr.cur td { background: #FFF6DA; font-weight: 700; }
 
   /* KPI・シミュレーション */
-  input[type=number], input[type=text] { font: inherit; padding: 6px 8px; border: 1px solid #E3D2DC; border-radius: 10px; width: 100%; background: #fff; }
+  input[type=number], input[type=text], input[type=email], input[type=date], input[type=datetime-local] { font: inherit; padding: 6px 8px; border: 1px solid #E3D2DC; border-radius: 10px; width: 100%; background: #fff; }
   .unit { display: flex; align-items: center; gap: 6px; }
   .unit input { min-width: 70px; } .unit span { color: var(--muted); white-space: nowrap; }
   .scroll { overflow-x: auto; }
@@ -145,7 +145,7 @@
   .rec-panel h3 { margin-bottom: 8px; }
   .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
   .rec-grid label { display: block; font-size: 14px; color: var(--muted); } .rec-grid .wide { grid-column: 1 / -1; }
-  .rec-grid input, .rec-grid textarea { margin-top: 2px; color: var(--ink); }
+  .rec-grid input, .rec-grid textarea { margin-top: 4px; color: var(--ink); font-size: 16px; padding: 10px 12px; min-height: 46px; }
   .rec-grid textarea { min-height: 70px; margin-top: 2px; }
   @media (max-width: 760px) { .rec-grid { grid-template-columns: 1fr; } .cal-grid > div { min-height: 64px; padding: 2px; } .cal-ev { font-size: 10px; padding: 0 2px; } }
   #btn-back-pos { position: fixed; left: 14px; bottom: 14px; z-index: 20; box-shadow: 0 6px 20px rgba(194,95,134,.35); background: #fff; }
