@@ -106,6 +106,9 @@
   .wq-text { font-size: clamp(20px, 4.2vw, 26px); font-weight: 700; line-height: 1.7; margin: 16px 0 26px; min-height: 5.1em; display: flex; align-items: center; justify-content: center; }
   .wans { display: flex; gap: 14px; justify-content: center; }
   .wans button { font: inherit; font-size: 24px; font-weight: 700; flex: 1; max-width: 220px; padding: 16px 10px; border-radius: 18px; cursor: pointer; border: 2px solid var(--line); background: #fff; color: var(--muted); }
+  .wans { flex-wrap: wrap; }
+  .wans .unsure { flex-basis: 100%; max-width: none; font-size: 18px; padding: 12px 10px; border-color: #C9B27A; color: #8a6a1f; }
+  .wans .unsure.on { background: #CFAE63; color: #fff; border-color: #CFAE63; }
   .wans button small { display: block; font-size: 13px; font-weight: 400; }
   .wans .yes { border-color: var(--yes); color: var(--yes); } .wans .no { border-color: var(--no); color: var(--no); }
   .wans .yes.on { background: var(--yes); color: #fff; } .wans .no.on { background: var(--no); color: #fff; }
@@ -209,7 +212,7 @@
 
   <section class="panel" id="check">
     <h2><span class="no">①</span>30問の質問にお答えください</h2>
-    <p class="lead">あなたのビジネスを振り返り、各質問にYES・NOでお答えください。（各領域5点満点：合計30点満点）</p>
+    <p class="lead">あなたのビジネスを振り返り、各質問にYES・NOでお答えください。どちらとも言えないときは「わからない」を選べます（0点で計算します）。（各領域5点満点：合計30点満点）</p>
     <div id="wiz-start" class="wiz-start">
       <button class="btn primary" id="btn-start">鑑定をはじめる</button>
       <button class="btn" id="btn-resume" hidden>続きから再開</button>
@@ -221,12 +224,11 @@
         <div class="wq-body">
           <div class="wq-no" id="wq-no"></div>
           <div class="wq-text" id="wq-text"></div>
-          <div class="wans"><button class="yes" id="btn-yes">YES<small>当てはまる</small></button><button class="no" id="btn-no">NO<small>当てはまらない</small></button></div>
+          <div class="wans"><button class="yes" id="btn-yes">YES<small>当てはまる</small></button><button class="no" id="btn-no">NO<small>当てはまらない</small></button><button class="unsure" id="btn-unsure">わからない<small>どちらとも言えない（0点）</small></button></div>
         </div>
-        <div class="wq-foot"><b>測定するKPI：</b><span id="wq-kpi"></span></div>
       </div>
       <div class="wnav"><button class="btn" id="btn-back">← 前の質問</button><button class="btn primary" id="btn-finish" hidden>結果を見る →</button></div>
-      <p class="keys"><kbd>Y</kbd> YES　<kbd>N</kbd> NO　<kbd>←</kbd> 前へ</p>
+      <p class="keys"><kbd>Y</kbd> YES　<kbd>N</kbd> NO　<kbd>U</kbd> わからない　<kbd>←</kbd> 前へ</p>
     </div>
   </section>
 
@@ -406,9 +408,9 @@ function renderQ() {
   $("wq-sub").textContent = a.sub;
   $("wq-no").textContent = "Q" + (i + 1);
   $("wq-text").textContent = q;
-  $("wq-kpi").textContent = a.kpi;
   $("btn-yes").classList.toggle("on", v === true);
   $("btn-no").classList.toggle("on", v === false);
+  $("btn-unsure").classList.toggle("on", v === "?");
   $("btn-back").disabled = i === 0;
   $("btn-finish").hidden = state.answers.some(x => x === null);
   render();
@@ -425,6 +427,7 @@ function answerQ(v) {
 function finish() { if (!state.info.date) state.info.date = todayISO(); if (!state.info.next) state.info.next = addMonthISO(state.info.date) + "T10:00"; fillInfo(); setMode(true); $("wiz-card").hidden = true; $("wiz-start").hidden = true; render(); $("sim").scrollIntoView({ behavior: "smooth" }); }
 $("btn-yes").onclick = () => answerQ(true);
 $("btn-no").onclick = () => answerQ(false);
+$("btn-unsure").onclick = () => answerQ("?");
 $("btn-back").onclick = () => goQ(state.idx - 1);
 $("btn-finish").onclick = finish;
 $("btn-start").onclick = () => {
@@ -436,7 +439,7 @@ $("btn-review").onclick = () => { markBack(); setMode(false); goQ(0); $("check")
 document.addEventListener("keydown", e => {
   if ($("wiz-card").hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
-  if (k === "y") answerQ(true); else if (k === "n") answerQ(false); else if (e.key === "ArrowLeft") goQ(state.idx - 1);
+  if (k === "y") answerQ(true); else if (k === "n") answerQ(false); else if (k === "u") answerQ("?"); else if (e.key === "ArrowLeft") goQ(state.idx - 1);
 });
 
 const areaScore = ai => state.answers.slice(ai * PER, ai * PER + PER).filter(a => a === true).length;
@@ -479,8 +482,10 @@ function render() {
   $("r-stage").textContent = answered === 0 ? "未回答" : st ? st.name : "基盤構築前（0点）";
   const lo = Math.min(...list.map(a => a.score));
   const lows = list.filter(a => a.score === lo);
+  const unsure = state.answers.filter(a => a === "?").length;
   $("r-priority").innerHTML = `<b>優先的に確認するコーチング領域</b><br>${lows.map(a => `${a.key}（${a.mind}）`).join("・")}<br>
-    <span class="note">最低スコア：${lo}点（達成度 ${Math.round(lo / PER * 100)}%）${answered < TOTAL ? "　※未回答があります" : ""}</span>`;
+    <span class="note">最低スコア：${lo}点（達成度 ${Math.round(lo / PER * 100)}%）${answered < TOTAL ? "　※未回答があります" : ""}${unsure ? "　※「わからない」" + unsure + "問は0点で計算しています" : ""}</span>
+    ${answered ? `<div style="margin-top:10px"><b>改善策：見るところ（KPI）</b><ul style="margin:4px 0 0;padding-left:1.3em">${lows.map(a => `<li><span class="dot" style="--c:${a.color}"></span><b>${a.key}</b>　${a.kpi}<br><span class="note">コーチングテーマ：${a.theme}</span></li>`).join("")}</ul></div>` : ""}`;
   $("criteria").innerHTML = `<tr><th class="c">得点</th><th class="c">達成度</th><th>診断結果</th></tr>` + CRITERIA.map(c =>
     `<tr class="${answered && total >= c.min && total <= c.max ? "cur" : ""}"><td class="c">${c.min}〜${c.max}点</td><td class="c">${c.pct}</td><td>${c.name}</td></tr>`).join("");
 }
@@ -526,7 +531,7 @@ $("btn-plan").onclick = () => {
   const order = list.slice().sort((a, b) => a.score - b.score);
   const lows = order.filter(a => a.score === order[0].score);
   const noQs = a => state.answers.slice(a.idx * PER, a.idx * PER + PER)
-    .map((v, i) => v === true ? null : "　・Q" + (a.idx * PER + i + 1) + " " + a.q[i] + (v === null ? "（未回答）" : "")).filter(Boolean);
+    .map((v, i) => v === true ? null : "　・Q" + (a.idx * PER + i + 1) + " " + a.q[i] + (v === null ? "（未回答）" : v === "?" ? "（わからない）" : "")).filter(Boolean);
   let t = `【六芒星鑑定 改善計画】\n総合診断スコア：${total} / ${TOTAL}点（達成度 ${Math.round(total / TOTAL * 100)}%）${st ? "／" + st.name : ""}\n`;
   t += list.map(a => `${a.key}（${a.mind}）${a.score}/${PER}`).join("　") + "\n\n";
   t += `■ 優先的に確認する領域：${lows.map(a => a.key + "（" + a.mind + "）").join("・")}\n`;
