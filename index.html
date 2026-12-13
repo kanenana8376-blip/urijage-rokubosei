@@ -237,6 +237,7 @@
       <h3>お客様の記録・次回のご予約</h3>
       <div class="rec-grid">
         <label>お名前<input type="text" id="i-name" autocomplete="off"></label>
+        <label>メールアドレス（同姓同名の見分け用）<input type="email" id="i-email" autocomplete="off" inputmode="email" placeholder="例：sample@example.com"></label>
         <label>鑑定日<input type="date" id="i-date"></label>
         <label>次回のご予約（再鑑定は1ヶ月後が目安）<input type="datetime-local" id="i-next"></label>
         <label class="wide">メモ<textarea id="i-memo" placeholder="目標・気づき・次回までの宿題など"></textarea></label>
@@ -573,9 +574,9 @@ $("btn-back-pos").onclick = () => {
 // ---------- お客様の記録・カレンダー ----------
 const todayISO = () => new Date().toLocaleDateString("sv-SE");
 function addMonthISO(iso) { const d = new Date(iso + "T00:00:00"); d.setMonth(d.getMonth() + 1); return d.toLocaleDateString("sv-SE"); }
-const INFO = { name: "i-name", date: "i-date", next: "i-next", memo: "i-memo" };
+const INFO = { name: "i-name", email: "i-email", date: "i-date", next: "i-next", memo: "i-memo" };
 function fillInfo() { Object.keys(INFO).forEach(k => { $(INFO[k]).value = state.info[k] || ""; }); $("btn-rec-del").hidden = !state.cur; }
-function updateLabel() { const r = state.records.find(x => x.id === state.cur); $("cur-label").textContent = r ? "記録を開いています：" + (r.name || "（お名前なし）") + "様 " + r.date : ""; $("btn-rec-del").hidden = !state.cur; }
+function updateLabel() { const r = state.records.find(x => x.id === state.cur); $("cur-label").textContent = r ? "記録を開いています：" + (r.name || "（お名前なし）") + "様" + (r.email ? "（" + r.email + "）" : "") + " " + r.date : ""; $("btn-rec-del").hidden = !state.cur; }
 Object.keys(INFO).forEach(k => $(INFO[k]).addEventListener("input", e => { state.info[k] = e.target.value; save(); }));
 
 const dayOf = iso => (iso || "").slice(0, 10);
@@ -584,11 +585,12 @@ const fmtJa = iso => { if (!iso) return ""; const d = new Date(dayOf(iso) + "T00
 function snapshot() {
   const scores = AREAS.map((_, i) => areaScore(i));
   return { id: state.cur || ("r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
-    name: (state.info.name || "").trim(), date: state.info.date || todayISO(), next: state.info.next || "", memo: state.info.memo || "",
+    name: (state.info.name || "").trim(), email: (state.info.email || "").trim(), date: state.info.date || todayISO(), next: state.info.next || "", memo: state.info.memo || "",
     answers: state.answers.slice(), kpi: Object.assign({}, state.kpi), scores, total: scores.reduce((a, b) => a + b, 0), savedAt: Date.now() };
 }
 function saveRecord() {
   if (state.answers.includes(null)) { $("rec-msg").textContent = "未回答の質問があります。"; return; }
+  if (!$("i-email").checkValidity()) { $("rec-msg").textContent = "メールアドレスの形式を確認してください。"; $("i-email").focus(); return; }
   const r = snapshot(); const i = state.records.findIndex(x => x.id === r.id);
   if (i >= 0) state.records[i] = r; else state.records.push(r);
   state.cur = r.id; save(); updateLabel(); renderCalendar();
@@ -598,7 +600,7 @@ function openRecord(id) {
   const r = state.records.find(x => x.id === id); if (!r) return;
   if (!backPos) markBack();
   state.answers = r.answers.slice(); state.kpi = Object.assign({}, r.kpi || {}); state.cur = r.id;
-  state.info = { name: r.name, date: r.date, next: r.next, memo: r.memo };
+  state.info = { name: r.name, email: r.email || "", date: r.date, next: r.next, memo: r.memo };
   fillInfo(); updateLabel(); setMode(true); $("wiz-card").hidden = true; $("wiz-start").hidden = true;
   render(); renderKpi(); closeCal(); $("sim").scrollIntoView({ behavior: "smooth" });
 }
@@ -633,14 +635,14 @@ function renderCalendar() {
     if (i >= 35 && d.getMonth() !== m) break;
     const evs = ev.filter(e => e.day === iso).sort((a, b) => (a.kind + timeOf(a.r.next)).localeCompare(b.kind + timeOf(b.r.next)));
     html += `<div class="${[d.getMonth() !== m ? "out" : "", iso === today ? "today" : "", d.getDay() === 0 ? "sun" : d.getDay() === 6 ? "sat" : ""].join(" ")}"><span class="dn">${d.getDate()}</span>` +
-      evs.map(e => `<button class="cal-ev ${e.kind}" data-id="${e.r.id}" title="${esc((e.kind === "r" ? "次回のご予約 " : "鑑定 ") + e.label)}">${esc(e.label)}</button>`).join("") + "</div>";
+      evs.map(e => `<button class="cal-ev ${e.kind}" data-id="${e.r.id}" title="${esc((e.kind === "r" ? "次回のご予約 " : "鑑定 ") + e.label + (e.r.email ? " " + e.r.email : ""))}">${esc(e.label)}</button>`).join("") + "</div>";
   }
   $("cal-grid").innerHTML = html;
   const now = new Date().toLocaleString("sv-SE").slice(0, 16).replace(" ", "T");
   const up = state.records.filter(r => r.next && r.next >= now.slice(0, r.next.length)).sort((a, b) => a.next.localeCompare(b.next));
-  $("cal-upcoming").innerHTML = up.length ? up.map(r => `<li><span class="when">${fmtJa(r.next)}</span><span class="who">${esc(r.name || "お客様")}様（前回 ${r.total}点）</span><button class="btn small" data-id="${r.id}">記録を開く</button></li>`).join("") : '<li class="empty">これからのご予約はありません。</li>';
+  $("cal-upcoming").innerHTML = up.length ? up.map(r => `<li><span class="when">${fmtJa(r.next)}</span><span class="who">${esc(r.name || "お客様")}様${r.email ? " <small>" + esc(r.email) + "</small>" : ""}（前回 ${r.total}点）</span><button class="btn small" data-id="${r.id}">記録を開く</button></li>`).join("") : '<li class="empty">これからのご予約はありません。</li>';
   const all = state.records.slice().sort((a, b) => b.date.localeCompare(a.date));
-  $("cal-records").innerHTML = all.length ? all.map(r => `<li><span class="when">${fmtJa(r.date)}</span><span class="who">${esc(r.name || "お客様")}様　${r.total}点（${AREAS.map((a, i) => a.key + r.scores[i]).join("・")}）</span><button class="btn small" data-id="${r.id}">開く</button></li>`).join("") : '<li class="empty">まだ記録がありません。鑑定のあと「この鑑定を記録する」を押すと、ここに並びます。</li>';
+  $("cal-records").innerHTML = all.length ? all.map(r => `<li><span class="when">${fmtJa(r.date)}</span><span class="who">${esc(r.name || "お客様")}様${r.email ? " <small>" + esc(r.email) + "</small>" : ""}　${r.total}点（${AREAS.map((a, i) => a.key + r.scores[i]).join("・")}）</span><button class="btn small" data-id="${r.id}">開く</button></li>`).join("") : '<li class="empty">まだ記録がありません。鑑定のあと「この鑑定を記録する」を押すと、ここに並びます。</li>';
   $("record-count").textContent = "記録 " + state.records.length + " 件";
 }
 function closeCal() { $("cal-panel").hidden = true; $("btn-calendar").setAttribute("aria-expanded", "false"); }
