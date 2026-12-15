@@ -92,6 +92,12 @@
   .kc-name { color: var(--muted); font-size: 13px; }
   .kc-grid { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) minmax(0, 1fr); gap: 4px 6px; align-items: center; }
   .kc-warn { color: #B5566A; font-size: 12.5px; margin-top: 6px; line-height: 1.5; } .kc-warn:empty { display: none; }
+  .simlink { display: block; margin: 4px 0; } .simlink input { width: 1.2em; height: 1.2em; vertical-align: -3px; }
+  #sim-table input.auto { background: #FFF8E1; border-color: #E5CE91; } #sim-table input[readonly] { color: #4a4458; }
+  #sim-table { table-layout: fixed; width: 100%; } #sim-table th, #sim-table td { padding: 6px 5px; }
+  #sim-table td:first-child { width: 7.4em; font-size: 14px; word-break: keep-all; } #sim-table th { font-size: 14px; }
+  #sim-table .unit { gap: 2px; } #sim-table .unit input { min-width: 0; width: 100%; padding: 8px 6px; }
+  #sim-table td.cnt { color: #4a4458; font-size: 14px; } #sim-table tr.cntrow td:first-child { color: var(--muted); font-size: 13px; }
   .kcards input.auto { background: #FFF8E1; border-color: #E5CE91; }
   .kc-grid.one { grid-template-columns: 4.6em minmax(0, 1fr); }
   .kc-grid .kl { margin: 0; text-align: center; }
@@ -326,6 +332,8 @@
   <section class="panel after" id="money">
     <h2><span class="no">④</span>売上アップのシミュレーション</h2>
     <p class="lead">集客数を変えなくても、各ステップの改善によって売上を高められます。数字を書き換えて試算できます。</p>
+    <label class="simlink"><input type="checkbox" id="sim-link"> <b>KPI表の数字を使う</b>（「今月」→ 改善前、「来月目標」→ 改善後）</label>
+    <p class="note" id="sim-linknote" style="margin:2px 0 8px"></p>
     <div class="scroll"><table id="sim-table"></table></div>
     <div class="sim-total">
       <div><small>改善前の月間売上期待値</small><b id="m-before">―</b></div>
@@ -364,7 +372,7 @@
   </div>
   <article class="plandoc-sheet" id="pd-sheet"></article>
 </div>
-<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-15 ｜ KPI自動計算あり</span></footer>
+<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-15 b ｜ KPI自動計算・シミュレーション連動</span></footer>
 
 <script>
 // 領域の順番はロードマップ順（六芒星の上から時計回り）。色はチャクラの色（協会の決まり）
@@ -433,9 +441,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 let state = { answers: Array(TOTAL).fill(null), kpi: {}, sim: null, idx: 0, done: false, info: {}, records: [], cur: null, plan: {} };
-const SIM_DEFAULT = { leads: 100, price: 10, rates: [[30, 50], [50, 70], [20, 40]] }; // 万円・%
+const SIM_DEFAULT = { leads: [100, 100], price: 10, rates: [[30, 50], [50, 70], [20, 40]], link: true }; // 万円・%
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.answers && s.answers.length === TOTAL) state = Object.assign(state, s); } catch (e) {}
 if (!state.sim) state.sim = JSON.parse(JSON.stringify(SIM_DEFAULT));
+if (!Array.isArray(state.sim.leads)) state.sim.leads = [state.sim.leads || 100, state.sim.leads || 100];
+if (state.sim.link === undefined) state.sim.link = true;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
 // ロードマップ
@@ -553,6 +563,7 @@ function renderKpi() {
     return `<div class="kcard" style="--c:${a.color}"><div class="kc-head"><b>${a.key}</b><span class="kc-name">${a.kpiRow}${c ? "（母数：" + c.base + "）" : ""}</span></div><div class="kc-grid${c ? "" : " one"}">${head}${rows}</div>${c ? `<div class="kc-warn" data-w="${i}"></div>` : ""}</div>`;
   }).join("");
   updateKpiWarn();
+  if (typeof renderSim === "function" && $("sim-table")) renderSim();
 }
 // 割合 ⇔ 人数の自動計算。母数は「1つ前の段階の人数」（集客の人数 → ファン化 → 教育 → 販売 → 継続 → 拡散）。
 // 最後に自分で入力したほう（"_s"）を元にして、もう片方を計算する。自動で入った欄は "_a" で覚えて黄色にする。
@@ -600,32 +611,54 @@ $("kpi-table").addEventListener("input", e => {
     if (e.target.value === "") { delete state.kpi["_s" + i + "-" + j]; dropAuto(other); }
     else state.kpi["_s" + i + "-" + j] = isN ? "n" : "p";
   }
-  recalcKpi(); syncKpiInputs(); save();
+  recalcKpi(); syncKpiInputs(); save(); renderSim();
 });
 
-// 売上シミュレーション
+// 売上シミュレーション（KPI表と連動：今月 → 改善前、来月目標 → 改善後）
 const SIM_ROWS = ["ファン化率", "個別相談移行率", "成約率"];
+// 画面に使う値を決める。連動オン＆KPI表に数字があればそれを使い、なければ手入力の値を使う。
+function simEff() {
+  const sm = state.sim, link = sm.link !== false;
+  const kv = k => link ? numOf(k) : null;
+  const pick = (k, manual) => { const v = kv(k); return v === null ? { v: manual, auto: false } : { v, auto: true }; };
+  const lb = pick("0-1", sm.leads[0]);
+  const la = kv("0-2") !== null ? pick("0-2", sm.leads[1]) : (lb.auto ? { v: lb.v, auto: true } : { v: sm.leads[1], auto: false }); // 来月目標が空なら改善前と同じ人数
+  return { leads: [lb, la], rates: SIM_ROWS.map((_, i) => [pick((i + 1) + "-1", sm.rates[i][0]), pick((i + 1) + "-2", sm.rates[i][1])]) };
+}
 function renderSim() {
-  const s = state.sim;
+  const sm = state.sim, e = simEff(), link = sm.link !== false;
+  $("sim-link").checked = link;
+  const inp = (key, o, extra) => `<input type="number" min="0" ${extra || ""} step="any" inputmode="decimal" data-s="${key}" value="${o.v}"${o.auto ? ' class="auto" readonly title="KPI表の数字を使っています（変えるときはKPI表を直してください）"' : ""}>`;
   $("sim-table").innerHTML = `<tr><th>項目</th><th class="c">改善前</th><th class="c">改善後</th></tr>
-    <tr><td>新規見込み客数（集客数）</td><td colspan="2"><div class="unit"><input type="number" min="0" data-s="leads" value="${s.leads}"><span>人（改善前後で同じ）</span></div></td></tr>
-    <tr><td>客単価</td><td colspan="2"><div class="unit"><input type="number" min="0" step="any" data-s="price" value="${s.price}"><span>万円</span></div></td></tr>` +
-    SIM_ROWS.map((r, i) => `<tr><td>${r}</td>` + [0, 1].map(j =>
-      `<td><div class="unit"><input type="number" min="0" max="100" step="any" data-s="r${i}-${j}" value="${s.rates[i][j]}"><span>%</span></div></td>`).join("") + "</tr>").join("");
+    <tr><td>見込み客数</td>${[0, 1].map(j => `<td><div class="unit">${inp("l" + j, e.leads[j])}<span>人</span></div></td>`).join("")}</tr>
+    <tr><td>客単価</td><td colspan="2"><div class="unit"><input type="number" min="0" step="any" inputmode="decimal" data-s="price" value="${sm.price}"><span>万円</span></div></td></tr>` +
+    SIM_ROWS.map((r, i) => `<tr><td>${r}</td>` + [0, 1].map(j => `<td><div class="unit">${inp("r" + i + "-" + j, e.rates[i][j], 'max="100"')}<span>%</span></div></td>`).join("") + "</tr>").join("") +
+    ["ファン化", "個別相談", "成約"].map((t, i) => `<tr class="cntrow"><td>→ ${t}</td>${[0, 1].map(j => `<td class="cnt" id="cnt${i}-${j}"></td>`).join("")}</tr>`).join("");
+  const n = e.leads.concat(e.rates.flat()).filter(o => o.auto).length;
+  $("sim-linknote").textContent = !link ? "連動オフ：下の数字を自由に書き換えて試算できます。" : n ? "黄色の欄は、KPI表の数字を使っています（" + n + "項目）。変えたいときは、KPI表の数字を直してください。" : "KPI表に数字を入れると、ここに自動で反映されます（いまは例の数字です）。";
   calcSim();
 }
 function calcSim() {
-  const s = state.sim, one = j => s.leads * s.rates.reduce((p, r) => p * (r[j] / 100), 1) * s.price;
-  const b = one(0), a = one(1), fmt = n => (Math.round(n * 10) / 10).toLocaleString("ja-JP") + "万円";
-  $("m-before").textContent = fmt(b); $("m-after").textContent = fmt(a);
-  $("m-times").textContent = b > 0 ? "売上 約" + (a / b).toFixed(2) + "倍" : "";
+  const sm = state.sim, e = simEff(), f1 = n => (Math.round(n * 10) / 10).toLocaleString("ja-JP");
+  const one = j => { let c = e.leads[j].v; const counts = []; e.rates.forEach(r => { c *= r[j].v / 100; counts.push(c); }); return { counts, sales: c * sm.price }; };
+  const B = one(0), A = one(1);
+  [B, A].forEach((o, j) => o.counts.forEach((c, i) => { const el = $("cnt" + i + "-" + j); if (el) el.textContent = f1(c) + (i === 2 ? "件" : "人"); }));
+  const fmt = n => f1(n) + "万円";
+  $("m-before").textContent = fmt(B.sales); $("m-after").textContent = fmt(A.sales);
+  $("m-times").textContent = B.sales > 0 ? "売上 約" + (A.sales / B.sales).toFixed(2) + "倍" : "";
 }
 $("sim-table").addEventListener("input", e => {
-  const k = e.target.dataset.s; if (!k) return;
-  const v = parseFloat(e.target.value) || 0;
-  if (k === "leads" || k === "price") state.sim[k] = v;
-  else { const m = k.match(/^r(\d)-(\d)$/); state.sim.rates[+m[1]][+m[2]] = v; }
+  const k = e.target.dataset.s; if (!k || e.target.readOnly) return;
+  const v = parseFloat(e.target.value) || 0, m = k.match(/^r(\d)-(\d)$/);
+  if (k === "price") state.sim.price = v;
+  else if (k === "l0" || k === "l1") state.sim.leads[+k[1]] = v;
+  else if (m) state.sim.rates[+m[1]][+m[2]] = v;
   save(); calcSim();
+});
+$("sim-link").addEventListener("change", e => {
+  const sm = state.sim;
+  if (!e.target.checked) { const ef = simEff(); sm.leads = ef.leads.map(o => o.v); sm.rates = ef.rates.map(r => r.map(o => o.v)); } // オフにしても今の数字を残す
+  sm.link = e.target.checked; save(); renderSim();
 });
 
 // ---------- 改善計画書 ----------
