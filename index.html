@@ -91,6 +91,7 @@
   .kc-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
   .kc-name { color: var(--muted); font-size: 13px; }
   .kc-grid { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) minmax(0, 1fr); gap: 4px 6px; align-items: center; }
+  .kc-warn { color: #B5566A; font-size: 12.5px; margin-top: 6px; line-height: 1.5; } .kc-warn:empty { display: none; }
   .kcards input.auto { background: #FFF8E1; border-color: #E5CE91; }
   .kc-grid.one { grid-template-columns: 4.6em minmax(0, 1fr); }
   .kc-grid .kl { margin: 0; text-align: center; }
@@ -549,8 +550,9 @@ function renderKpi() {
     const head = c ? '<span></span><small class="kl">割合</small><small class="kl">' + c.l + '</small>' : '<span></span><small class="kl">' + (a.unit === "人" ? "人数" : "割合") + '</small>';
     const rows = cols.map((cn, j) => `<span class="kc-p">${cn}</span><div class="unit"><input type="number" step="any" inputmode="decimal" aria-label="${a.key} ${cn}" data-k="${i}-${j}" class="${isAuto(i + "-" + j) ? "auto" : ""}" value="${v(i + "-" + j)}"><span>${a.unit}</span></div>` +
       (c ? `<div class="unit"><input type="number" min="0" step="any" inputmode="decimal" aria-label="${a.key} ${cn} ${c.l}" data-k="${i}-${j}n" class="${isAuto(i + "-" + j + "n") ? "auto" : ""}" value="${v(i + "-" + j + "n")}"><span>${c.u}</span></div>` : "")).join("");
-    return `<div class="kcard" style="--c:${a.color}"><div class="kc-head"><b>${a.key}</b><span class="kc-name">${a.kpiRow}${c ? "（母数：" + c.base + "）" : ""}</span></div><div class="kc-grid${c ? "" : " one"}">${head}${rows}</div></div>`;
+    return `<div class="kcard" style="--c:${a.color}"><div class="kc-head"><b>${a.key}</b><span class="kc-name">${a.kpiRow}${c ? "（母数：" + c.base + "）" : ""}</span></div><div class="kc-grid${c ? "" : " one"}">${head}${rows}</div>${c ? `<div class="kc-warn" data-w="${i}"></div>` : ""}</div>`;
   }).join("");
+  updateKpiWarn();
 }
 // 割合 ⇔ 人数の自動計算。母数は「1つ前の段階の人数」（集客の人数 → ファン化 → 教育 → 販売 → 継続 → 拡散）。
 // 最後に自分で入力したほう（"_s"）を元にして、もう片方を計算する。自動で入った欄は "_a" で覚えて黄色にする。
@@ -571,7 +573,19 @@ function recalcKpi() {
     }
   }
 }
+function updateKpiWarn() {
+  const cols = ["先月", "今月", "来月目標"];
+  document.querySelectorAll(".kc-warn").forEach(el => {
+    const i = +el.dataset.w, c = KPI_COUNT[i], miss = [];
+    for (let j = 0; j < 3; j++) {
+      const has = numOf(i + "-" + j) !== null || numOf(cntKey(i, j)) !== null;
+      if (has && numOf(cntKey(i - 1, j)) === null) miss.push(cols[j]);
+    }
+    el.textContent = miss.length ? "⚠ 「" + miss.join("」「") + "」は、母数（" + c.base + "）が空なので、自動計算できません。先に " + c.base + " を入れてください。" : "";
+  });
+}
 function syncKpiInputs() {
+  updateKpiWarn();
   document.querySelectorAll("#kpi-table input").forEach(el => {
     if (el !== document.activeElement) el.value = state.kpi[el.dataset.k] ?? "";
     el.classList.toggle("auto", isAuto(el.dataset.k));
