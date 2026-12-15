@@ -91,6 +91,7 @@
   .kc-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
   .kc-name { color: var(--muted); font-size: 13px; }
   .kc-grid { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) minmax(0, 1fr); gap: 4px 6px; align-items: center; }
+  .kcards input.auto { background: #FFF8E1; border-color: #E5CE91; }
   .kc-grid.one { grid-template-columns: 4.6em minmax(0, 1fr); }
   .kc-grid .kl { margin: 0; text-align: center; }
   .kc-p { font-size: 14px; font-weight: 700; color: #4a4458; white-space: nowrap; }
@@ -317,6 +318,7 @@
   <section class="panel after" id="kpi">
     <h2><span class="no">③</span>鑑定後に実際の数字を確認する</h2>
     <p class="lead">SC®コーチングの強みとして、自己評価だけで終わらず、実際の経営数字を確認することが重要です。（入力内容はこの端末のブラウザーにだけ保存されます）</p>
+    <p class="note" style="margin-top:-6px">💡 <b>割合（％）か人数のどちらか</b>を入れると、もう片方は<b>自動で計算</b>されます。母数は1つ前の段階の人数です（例：見込み客100人 → ファン化30％ → 30人）。自動で入った欄は<span style="background:#FFF8E1;border:1px solid #E5CE91;padding:0 6px;border-radius:6px">黄色</span>で、上書きもできます。</p>
     <div class="kcards" id="kpi-table"></div>
   </section>
 
@@ -539,18 +541,53 @@ function render() {
 
 // KPI 表
 // ％の行には、割合のほかに人数・件数も入力できる（集客の行は人数だけなので不要）
-const KPI_COUNT = [null, { l: "登録人数", u: "人" }, { l: "相談人数", u: "人" }, { l: "成約件数", u: "件" }, { l: "継続人数", u: "人" }, { l: "紹介人数", u: "人" }];
+const KPI_COUNT = [null, { l: "登録人数", u: "人", base: "見込み客数" }, { l: "相談人数", u: "人", base: "登録人数" }, { l: "成約件数", u: "件", base: "相談人数" }, { l: "継続人数", u: "人", base: "成約件数" }, { l: "紹介人数", u: "人", base: "継続人数" }];
 function renderKpi() {
   const cols = ["先月", "今月", "来月目標"], v = k => esc(state.kpi[k] ?? "");
   $("kpi-table").innerHTML = AREAS.map((a, i) => {
     const c = KPI_COUNT[i];
     const head = c ? '<span></span><small class="kl">割合</small><small class="kl">' + c.l + '</small>' : '<span></span><small class="kl">' + (a.unit === "人" ? "人数" : "割合") + '</small>';
-    const rows = cols.map((cn, j) => `<span class="kc-p">${cn}</span><div class="unit"><input type="number" step="any" inputmode="decimal" aria-label="${a.key} ${cn}" data-k="${i}-${j}" value="${v(i + "-" + j)}"><span>${a.unit}</span></div>` +
-      (c ? `<div class="unit"><input type="number" min="0" step="any" inputmode="decimal" aria-label="${a.key} ${cn} ${c.l}" data-k="${i}-${j}n" value="${v(i + "-" + j + "n")}"><span>${c.u}</span></div>` : "")).join("");
-    return `<div class="kcard" style="--c:${a.color}"><div class="kc-head"><b>${a.key}</b><span class="kc-name">${a.kpiRow}</span></div><div class="kc-grid${c ? "" : " one"}">${head}${rows}</div></div>`;
+    const rows = cols.map((cn, j) => `<span class="kc-p">${cn}</span><div class="unit"><input type="number" step="any" inputmode="decimal" aria-label="${a.key} ${cn}" data-k="${i}-${j}" class="${isAuto(i + "-" + j) ? "auto" : ""}" value="${v(i + "-" + j)}"><span>${a.unit}</span></div>` +
+      (c ? `<div class="unit"><input type="number" min="0" step="any" inputmode="decimal" aria-label="${a.key} ${cn} ${c.l}" data-k="${i}-${j}n" class="${isAuto(i + "-" + j + "n") ? "auto" : ""}" value="${v(i + "-" + j + "n")}"><span>${c.u}</span></div>` : "")).join("");
+    return `<div class="kcard" style="--c:${a.color}"><div class="kc-head"><b>${a.key}</b><span class="kc-name">${a.kpiRow}${c ? "（母数：" + c.base + "）" : ""}</span></div><div class="kc-grid${c ? "" : " one"}">${head}${rows}</div></div>`;
   }).join("");
 }
-$("kpi-table").addEventListener("input", e => { const k = e.target.dataset.k; if (k) { state.kpi[k] = e.target.value; save(); } });
+// 割合 ⇔ 人数の自動計算。母数は「1つ前の段階の人数」（集客の人数 → ファン化 → 教育 → 販売 → 継続 → 拡散）。
+// 最後に自分で入力したほう（"_s"）を元にして、もう片方を計算する。自動で入った欄は "_a" で覚えて黄色にする。
+const isAuto = k => state.kpi["_a" + k] === "1";
+const cntKey = (i, j) => i === 0 ? "0-" + j : i + "-" + j + "n";
+const numOf = k => { const v = state.kpi[k]; return (v === undefined || v === "" || isNaN(+v)) ? null : +v; };
+const dropAuto = k => { if (isAuto(k)) { delete state.kpi[k]; delete state.kpi["_a" + k]; } };
+function recalcKpi() {
+  for (let j = 0; j < 3; j++) for (let i = 1; i < AREAS.length; i++) {
+    const src = state.kpi["_s" + i + "-" + j]; if (!src) continue;
+    const base = numOf(cntKey(i - 1, j)), pk = i + "-" + j, nk = cntKey(i, j);
+    if (src === "p") {
+      const pct = numOf(pk);
+      if (pct !== null && base !== null) { state.kpi[nk] = String(Math.round(base * pct / 100)); state.kpi["_a" + nk] = "1"; } else dropAuto(nk);
+    } else {
+      const n = numOf(nk);
+      if (n !== null && base !== null && base > 0) { state.kpi[pk] = String(Math.round(n / base * 1000) / 10); state.kpi["_a" + pk] = "1"; } else dropAuto(pk);
+    }
+  }
+}
+function syncKpiInputs() {
+  document.querySelectorAll("#kpi-table input").forEach(el => {
+    if (el !== document.activeElement) el.value = state.kpi[el.dataset.k] ?? "";
+    el.classList.toggle("auto", isAuto(el.dataset.k));
+  });
+}
+$("kpi-table").addEventListener("input", e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const m = k.match(/^(\d)-(\d)(n?)$/), i = +m[1], j = +m[2], isN = m[3] === "n";
+  state.kpi[k] = e.target.value; delete state.kpi["_a" + k];
+  if (i > 0) {
+    const other = isN ? i + "-" + j : cntKey(i, j);
+    if (e.target.value === "") { delete state.kpi["_s" + i + "-" + j]; dropAuto(other); }
+    else state.kpi["_s" + i + "-" + j] = isN ? "n" : "p";
+  }
+  recalcKpi(); syncKpiInputs(); save();
+});
 
 // 売上シミュレーション
 const SIM_ROWS = ["ファン化率", "個別相談移行率", "成約率"];
