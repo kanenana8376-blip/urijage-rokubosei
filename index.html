@@ -86,16 +86,15 @@
   .unit { display: flex; align-items: center; gap: 6px; }
   .unit input { min-width: 70px; } .unit span { color: var(--muted); white-space: nowrap; }
   .scroll { overflow-x: auto; }
-  @media (max-width: 760px) {
-    #kpi-table, #kpi-table tbody { display: block; }
-    #kpi-table tr.kh { display: none; }
-    #kpi-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin: 0 0 12px; background: #fff; }
-    #kpi-table td { display: block; border: 0; padding: 0; }
-    #kpi-table td.k-area { grid-column: 1 / -1; font-weight: 700; font-size: 17px; }
-    #kpi-table td.k-name { grid-column: 1 / -1; color: var(--muted); font-size: 14px; margin-bottom: 4px; }
-    #kpi-table td[data-col]::before { content: attr(data-col); display: block; font-weight: 700; font-size: 13px; text-align: center; background: #FCF3F8; border-radius: 8px; padding: 2px 0; margin-bottom: 4px; }
-    #kpi-table .unit input { min-width: 0; padding: 6px 6px; } #kpi-table .unit { gap: 3px; }
-  }
+  .kcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+  .kcard { border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 12px; padding: 8px 10px 10px; background: #fff; }
+  .kc-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .kc-name { color: var(--muted); font-size: 13px; }
+  .kc-grid { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) minmax(0, 1fr); gap: 4px 6px; align-items: center; }
+  .kc-grid.one { grid-template-columns: 4.6em minmax(0, 1fr); }
+  .kc-grid .kl { margin: 0; text-align: center; }
+  .kc-p { font-size: 14px; font-weight: 700; color: #4a4458; white-space: nowrap; }
+  .kcards .unit { gap: 3px; } .kcards .unit input { min-width: 0; padding: 5px 7px; font-size: 16px; }
   .kl { display: block; margin: 4px 0 1px; color: var(--muted); font-size: 12px; }
   .sim-total { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
   .sim-total div { border-radius: 14px; padding: 12px; text-align: center; background: #F6F3FB; }
@@ -318,7 +317,7 @@
   <section class="panel after" id="kpi">
     <h2><span class="no">③</span>鑑定後に実際の数字を確認する</h2>
     <p class="lead">SC®コーチングの強みとして、自己評価だけで終わらず、実際の経営数字を確認することが重要です。（入力内容はこの端末のブラウザーにだけ保存されます）</p>
-    <div class="scroll"><table id="kpi-table"></table></div>
+    <div class="kcards" id="kpi-table"></div>
   </section>
 
   <section class="panel after" id="money">
@@ -540,16 +539,16 @@ function render() {
 
 // KPI 表
 // ％の行には、割合のほかに人数・件数も入力できる（集客の行は人数だけなので不要）
-const KPI_COUNT = [null, { l: "登録した人数", u: "人" }, { l: "相談に進んだ人数", u: "人" }, { l: "成約した件数", u: "件" }, { l: "継続している人数", u: "人" }, { l: "紹介してくれた人数", u: "人" }];
+const KPI_COUNT = [null, { l: "登録人数", u: "人" }, { l: "相談人数", u: "人" }, { l: "成約件数", u: "件" }, { l: "継続人数", u: "人" }, { l: "紹介人数", u: "人" }];
 function renderKpi() {
-  const cols = ["先月", "今月", "来月目標"];
-  $("kpi-table").innerHTML = `<tr class="kh"><th>領域</th><th>実測KPI</th>${cols.map(c => `<th class="c">${c}</th>`).join("")}</tr>` +
-    AREAS.map((a, i) => `<tr><td class="k-area"><span class="dot" style="--c:${a.color}"></span>${a.key}</td><td class="k-name">${a.kpiRow}</td>` +
-      cols.map((_, j) => {
-        const c = KPI_COUNT[i], v = k => esc(state.kpi[k] ?? "");
-        return `<td data-col="${cols[j]}">${c ? '<small class="kl">割合</small>' : ""}<div class="unit"><input type="number" step="any" inputmode="decimal" data-k="${i}-${j}" value="${v(i + "-" + j)}"><span>${a.unit}</span></div>` +
-          (c ? `<small class="kl">${c.l}</small><div class="unit"><input type="number" min="0" step="any" inputmode="decimal" data-k="${i}-${j}n" value="${v(i + "-" + j + "n")}"><span>${c.u}</span></div>` : "") + "</td>";
-      }).join("") + "</tr>").join("");
+  const cols = ["先月", "今月", "来月目標"], v = k => esc(state.kpi[k] ?? "");
+  $("kpi-table").innerHTML = AREAS.map((a, i) => {
+    const c = KPI_COUNT[i];
+    const head = c ? '<span></span><small class="kl">割合</small><small class="kl">' + c.l + '</small>' : '<span></span><small class="kl">' + (a.unit === "人" ? "人数" : "割合") + '</small>';
+    const rows = cols.map((cn, j) => `<span class="kc-p">${cn}</span><div class="unit"><input type="number" step="any" inputmode="decimal" aria-label="${a.key} ${cn}" data-k="${i}-${j}" value="${v(i + "-" + j)}"><span>${a.unit}</span></div>` +
+      (c ? `<div class="unit"><input type="number" min="0" step="any" inputmode="decimal" aria-label="${a.key} ${cn} ${c.l}" data-k="${i}-${j}n" value="${v(i + "-" + j + "n")}"><span>${c.u}</span></div>` : "")).join("");
+    return `<div class="kcard" style="--c:${a.color}"><div class="kc-head"><b>${a.key}</b><span class="kc-name">${a.kpiRow}</span></div><div class="kc-grid${c ? "" : " one"}">${head}${rows}</div></div>`;
+  }).join("");
 }
 $("kpi-table").addEventListener("input", e => { const k = e.target.dataset.k; if (k) { state.kpi[k] = e.target.value; save(); } });
 
