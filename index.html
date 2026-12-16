@@ -45,9 +45,7 @@
     font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
   header.hero { background: var(--pearl); text-align: center; padding: 0 20px 40px; border-bottom: 2px solid #E5CE91; position: relative; overflow: hidden; }
   .topband { margin: 0 -20px 30px; padding: 9px 12px; background: linear-gradient(90deg, #C9A145 0%, #F1DB9A 50%, #C9A145 100%); color: #3F300B; font-weight: 700; font-size: 14px; letter-spacing: .06em; }
-  .hero-geo { position: absolute; right: 6px; top: 58px; width: 104px; height: 104px; opacity: .8; pointer-events: none; }
-  .hero > *:not(.hero-geo):not(.topband) { position: relative; }
-  @media (min-width: 700px) { .hero-geo { right: 8%; top: 70px; width: 170px; height: 170px; } }
+  .hero > *:not(.topband) { position: relative; }
   .hero-logo { display: block; width: 148px; height: 148px; margin: 0 auto 10px; }
   .hero .badge { display: inline-block; font-size: 14px; letter-spacing: .08em; color: #8a6a1f; background: #fff;
     border: 1px solid #E5CE91; border-radius: 999px; padding: 2px 14px; }
@@ -252,15 +250,6 @@
 <body>
 <header class="hero">
   <div class="topband">SC® メソッド｜伴走型ビジネスコーチング</div>
-  <svg class="hero-geo" viewBox="0 0 120 120" aria-hidden="true">
-    <defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="60" cy="60" r="56" fill="url(#glow)"/>
-    <g fill="none" stroke="#C9A145" stroke-width="1.4" stroke-linejoin="round">
-      <polygon points="60,14 100,83 20,83"/><polygon points="60,106 20,37 100,37"/>
-      <circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="20"/>
-    </g>
-    <g fill="#F6DE8F" stroke="#C9A145" stroke-width="1"><circle cx="60" cy="14" r="3.2"/><circle cx="100" cy="37" r="3.2"/><circle cx="100" cy="83" r="3.2"/><circle cx="60" cy="106" r="3.2"/><circle cx="20" cy="83" r="3.2"/><circle cx="20" cy="37" r="3.2"/></g>
-  </svg>
   <img class="hero-logo" src="sc-logo.png" width="480" height="480" alt="SPIRITUAL COORDINATOR（スピリチュアルコーディネーター）のロゴ">
   <span class="badge">SC® メソッド</span>
   <h1>売上アップSC®コーチング<br>六芒星鑑定</h1>
@@ -414,7 +403,7 @@
   </div>
   <article class="plandoc-sheet" id="pd-sheet"></article>
 </div>
-<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-16 m ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
+<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-16 n ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
 
 <script>
 // 領域の順番はロードマップ順（六芒星の上から時計回り）。色はチャクラの色（協会の決まり）
