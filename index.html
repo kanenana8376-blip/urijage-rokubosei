@@ -403,7 +403,7 @@
   </div>
   <article class="plandoc-sheet" id="pd-sheet"></article>
 </div>
-<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-16 n ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
+<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-16 o ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
 
 <script>
 // 領域の順番はロードマップ順（六芒星の上から時計回り）。色はチャクラの色（協会の決まり）
@@ -542,8 +542,8 @@ function chartSVG(list) {
   s += `<polygon points="${tri(0)}" fill="none" stroke="#666" stroke-width="1.5"/><polygon points="${tri(1)}" fill="none" stroke="#666" stroke-width="1.5"/>`;
   for (let k = 0; k <= PER; k++) s += `<text x="${cx - 8}" y="${f(cy - R * k / PER + 4)}" font-size="11" text-anchor="end" fill="#666">${k}</text>`;
   const pts = list.map((a, i) => pt(i, R * a.score / PER));
-  s += `<polygon points="${pts.map(p => p.map(f).join(",")).join(" ")}" fill="rgba(201,161,69,.28)" stroke="#B58A2A" stroke-width="2.4" stroke-linejoin="round"/>`;
-  pts.forEach(([x, y]) => { s += `<circle cx="${f(x)}" cy="${f(y)}" r="4" fill="#B58A2A"/>`; });
+  s += `<polygon points="${pts.map(p => p.map(f).join(",")).join(" ")}" fill="rgba(194,95,134,.22)" stroke="#C25F86" stroke-width="2.4" stroke-linejoin="round"/>`;
+  pts.forEach(([x, y]) => { s += `<circle cx="${f(x)}" cy="${f(y)}" r="4" fill="#C25F86"/>`; });
   list.forEach((a, i) => {
     const [x, y] = pt(i, R + 28);
     s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="38" ry="16" fill="${a.soft}" stroke="${a.color}" stroke-width="2"/>`;
