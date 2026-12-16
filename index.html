@@ -49,6 +49,8 @@
     border: 1px solid #E5CE91; border-radius: 999px; padding: 2px 14px; }
   .hero h1 { margin: 14px 0 8px; font-size: clamp(24px, 5vw, 38px); line-height: 1.4; }
   .hero p { margin: 0 auto; max-width: 720px; color: var(--muted); }
+  .hero .ph { display: inline-block; }   /* 文の区切りのよいところで折り返す */
+  .hero .hero-p2 { margin-top: .7em; color: var(--ink); font-weight: 700; }
   main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
   section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
     padding: 24px 22px; margin: 22px 0; box-shadow: 0 6px 24px rgba(194,95,134,.08); }
@@ -243,7 +245,8 @@
   <img class="hero-logo" src="sc-logo.png" width="480" height="480" alt="SPIRITUAL COORDINATOR（スピリチュアルコーディネーター）のロゴ">
   <span class="badge">SC® メソッド</span>
   <h1>売上アップSC®コーチング<br>六芒星鑑定</h1>
-  <p>売上が伸びないとき、必ずしも集客が足りないとは限りません。6つのKPIから、売上のボトルネックを発見します。</p>
+  <p><span class="ph">売上が伸びないとき、</span><span class="ph">必ずしも集客が足りないとは限りません。</span></p>
+  <p class="hero-p2"><span class="ph">6つのKPIから、</span><span class="ph">売上のボトルネックを発見します。</span></p>
 </header>
 
 <main>
@@ -396,7 +399,7 @@
   </div>
   <article class="plandoc-sheet" id="pd-sheet"></article>
 </div>
-<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-15 h ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
+<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-16 i ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
 
 <script>
 // 領域の順番はロードマップ順（六芒星の上から時計回り）。色はチャクラの色（協会の決まり）
