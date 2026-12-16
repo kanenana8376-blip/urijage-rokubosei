@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>売上アップSC®コーチング 六芒星鑑定</title>
 <meta name="description" content="6つのKPIから売上のボトルネックを発見する六芒星鑑定。30問のYES・NOで集客・ファン化・教育・販売・継続・拡散のバランスを見える化します。">
-<meta name="theme-color" content="#FFF6FA">
+<meta name="theme-color" content="#F3DFA0">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -33,27 +33,31 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
   :root {
-    --bg: #FFF9FB; --panel: rgba(255,255,255,.9); --ink: #2E2A3A; --muted: #77718A;
-    --line: #F1E2EC; --accent: #C25F86; --accent-soft: #FDEEF4; --on-accent: #fff;
+    --bg: #FFFBF1; --panel: rgba(255,254,249,.95); --ink: #2B2618; --muted: #6F6650;
+    --line: #EADBB5; --accent: #B58A2A; --accent-ink: #7A5A10; --accent-soft: #FBF1D6; --on-accent: #fff;
     --yes: #2F8A7A; --yes-soft: #E3F5F1; --no: #B5566A; --no-soft: #FBE9EE;
-    --pearl: linear-gradient(120deg, #FFF6E5 0%, #FDEBF3 22%, #EEE9FF 45%, #E6F6FB 68%, #FFF8E8 100%);
+    --pearl: linear-gradient(135deg, #FFF8E6 0%, #FFEFC9 40%, #FFF9EA 72%, #F7E6B5 100%);
     --gold: linear-gradient(135deg, #CFAE63 0%, #F3DDA0 50%, #CFAE63 100%);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.8; font-size: 17px;
+  body { margin: 0; background: radial-gradient(900px 420px at 88% -4%, rgba(246,222,150,.40), transparent 62%), var(--bg); color: var(--ink); line-height: 1.8; font-size: 17px;
     font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
-  header.hero { background: var(--pearl); text-align: center; padding: 48px 20px 40px; border-bottom: 1px solid var(--line); }
+  header.hero { background: var(--pearl); text-align: center; padding: 0 20px 40px; border-bottom: 2px solid #E5CE91; position: relative; overflow: hidden; }
+  .topband { margin: 0 -20px 30px; padding: 9px 12px; background: linear-gradient(90deg, #C9A145 0%, #F1DB9A 50%, #C9A145 100%); color: #3F300B; font-weight: 700; font-size: 14px; letter-spacing: .06em; }
+  .hero-geo { position: absolute; right: 6px; top: 58px; width: 104px; height: 104px; opacity: .8; pointer-events: none; }
+  .hero > *:not(.hero-geo):not(.topband) { position: relative; }
+  @media (min-width: 700px) { .hero-geo { right: 8%; top: 70px; width: 170px; height: 170px; } }
   .hero-logo { display: block; width: 148px; height: 148px; margin: 0 auto 10px; }
   .hero .badge { display: inline-block; font-size: 14px; letter-spacing: .08em; color: #8a6a1f; background: #fff;
     border: 1px solid #E5CE91; border-radius: 999px; padding: 2px 14px; }
   .hero h1 { margin: 14px 0 8px; font-size: clamp(24px, 5vw, 38px); line-height: 1.4; }
   .hero p { margin: 0 auto; max-width: 720px; color: var(--muted); }
   main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
-  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
-    padding: 24px 22px; margin: 22px 0; box-shadow: 0 6px 24px rgba(194,95,134,.08); }
+  section.panel { background: var(--panel); border: 1.5px solid #E5CE91; border-radius: 20px;
+    padding: 24px 22px; margin: 22px 0; box-shadow: 0 6px 24px rgba(181,138,42,.10); }
   h2 { margin: 0 0 6px; font-size: 24px; }
-  h2 .no { color: var(--accent); margin-right: 6px; }
+  h2 .no { color: var(--accent-ink); margin-right: 6px; }
   h3 { margin: 0; font-size: 19px; }
   .lead { color: var(--muted); margin: 4px 0 16px; }
   .note { font-size: 14px; color: var(--muted); }
@@ -79,12 +83,12 @@
     border: 2px solid var(--line); background: #fff; color: var(--muted); }
   .yn button.yes.on { background: var(--yes); border-color: var(--yes); color: #fff; }
   .yn button.no.on { background: var(--no); border-color: var(--no); color: #fff; }
-  .area-foot { padding: 12px 16px; background: #FCFAFD; border-top: 1px solid var(--line); font-size: 15px; }
+  .area-foot { padding: 12px 16px; background: #FFFBF1; border-top: 1px solid var(--line); font-size: 15px; }
   .area-foot b { color: #222; }
   .bar { position: sticky; bottom: 0; z-index: 5; margin: 0 -4px; }
   .progress { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; margin-top: 12px;
     display: flex; gap: 12px; align-items: center; box-shadow: 0 -4px 16px rgba(0,0,0,.05); }
-  .progress .track { flex: 1; height: 10px; background: #F4E8EF; border-radius: 99px; overflow: hidden; }
+  .progress .track { flex: 1; height: 10px; background: #F3E9CC; border-radius: 99px; overflow: hidden; }
   .progress .fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 
   /* 結果 */
@@ -93,19 +97,19 @@
   .score-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
   .score-card { background: var(--accent-soft); border-radius: 14px; padding: 10px 14px; text-align: center; }
   .score-card small { display: block; color: var(--muted); font-size: 14px; }
-  .score-card b { font-size: 28px; color: var(--accent); }
+  .score-card b { font-size: 28px; color: var(--accent-ink); }
   table { border-collapse: collapse; width: 100%; }
   th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: middle; }
-  th { background: #FCF3F8; font-weight: 700; }
+  th { background: #FBF4E1; font-weight: 700; }
   td.c, th.c { text-align: center; }
   .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; background: var(--c); }
   .priority { background: var(--accent-soft); border-radius: 14px; padding: 12px 16px; margin-top: 14px; }
-  .priority b { color: var(--accent); }
+  .priority b { color: var(--accent-ink); }
   .stage { display: inline-block; background: var(--pearl); border: 1px solid #E5CE91; border-radius: 999px; padding: 2px 14px; font-weight: 700; }
   tr.cur td { background: #FFF6DA; font-weight: 700; }
 
   /* KPI・シミュレーション */
-  input[type=number], input[type=text], input[type=email], input[type=date], input[type=datetime-local] { font: inherit; padding: 6px 8px; border: 1px solid #E3D2DC; border-radius: 10px; width: 100%; background: #fff; }
+  input[type=number], input[type=text], input[type=email], input[type=date], input[type=datetime-local] { font: inherit; padding: 6px 8px; border: 1px solid #DCCB9C; border-radius: 10px; width: 100%; background: #fff; }
   .unit { display: flex; align-items: center; gap: 6px; }
   .unit input { min-width: 70px; } .unit span { color: var(--muted); white-space: nowrap; }
   .scroll { overflow-x: auto; }
@@ -128,17 +132,17 @@
   .kcards .unit { gap: 3px; } .kcards .unit input { min-width: 0; padding: 5px 7px; font-size: 16px; }
   .kl { display: block; margin: 4px 0 1px; color: var(--muted); font-size: 12px; }
   .sim-total { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
-  .sim-total div { border-radius: 14px; padding: 12px; text-align: center; background: #F6F3FB; }
+  .sim-total div { border-radius: 14px; padding: 12px; text-align: center; background: #F7F1DE; }
   .sim-total div.after { background: var(--yes-soft); }
   .sim-total b { display: block; font-size: 26px; }
-  .times { text-align: center; font-size: 22px; font-weight: 700; color: var(--accent); }
+  .times { text-align: center; font-size: 22px; font-weight: 700; color: var(--accent-ink); }
 
   /* 1問ずつ表示 */
   .wiz-start { text-align: center; padding: 10px 0 6px; }
   .wiz-start .btn { font-size: 20px; padding: 14px 36px; }
   .wcard { max-width: 640px; margin: 0 auto; }
   .wprog { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; font-weight: 700; color: var(--muted); }
-  .wprog .track { flex: 1; height: 10px; background: #F4E8EF; border-radius: 99px; overflow: hidden; }
+  .wprog .track { flex: 1; height: 10px; background: #F3E9CC; border-radius: 99px; overflow: hidden; }
   .wprog .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
   .wq { border: 2px solid var(--c); background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.07); animation: pop .25s ease; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -155,7 +159,7 @@
   .wans button small { display: block; font-size: 13px; font-weight: 400; }
   .wans .yes { border-color: var(--yes); color: var(--yes); } .wans .no { border-color: var(--no); color: var(--no); }
   .wans .yes.on { background: var(--yes); color: #fff; } .wans .no.on { background: var(--no); color: #fff; }
-  .wq-foot { padding: 12px 20px; background: #FCFAFD; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .wq-foot { padding: 12px 20px; background: #FFFBF1; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   .wnav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
   .keys { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0 0; }
   .wiz-mode .after { display: none; }
@@ -184,14 +188,14 @@
   .cal-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; border-bottom: 1px dotted var(--line); font-size: 15px; }
   .cal-list .when { font-weight: 700; min-width: 11em; font-variant-numeric: tabular-nums; } .cal-list .who { flex: 1; min-width: 8em; }
   .cal-list .empty { color: var(--muted); }
-  .rec-panel { background: #FCF7FA; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 18px; }
+  .rec-panel { background: #FFFAEE; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 18px; }
   .rec-panel h3 { margin-bottom: 8px; }
   .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
   .rec-grid label { display: block; font-size: 14px; color: var(--muted); } .rec-grid .wide { grid-column: 1 / -1; }
   .rec-grid input, .rec-grid textarea { margin-top: 4px; color: var(--ink); font-size: 16px; padding: 10px 12px; min-height: 46px; }
   .rec-grid textarea { min-height: 70px; margin-top: 2px; }
   @media (max-width: 760px) { .rec-grid { grid-template-columns: 1fr; } .cal-grid > div { min-height: 64px; padding: 2px; } .cal-ev { font-size: 10px; padding: 0 2px; } }
-  #btn-back-pos { position: fixed; left: 14px; bottom: 14px; z-index: 20; box-shadow: 0 6px 20px rgba(194,95,134,.35); background: #fff; }
+  #btn-back-pos { position: fixed; left: 14px; bottom: 14px; z-index: 20; box-shadow: 0 6px 20px rgba(181,138,42,.35); background: #fff; }
   .road-title { text-align: center; margin: 0 0 6px; line-height: 1.4; } .road-title small { display: block; font-size: 22px; color: #B88A2E; letter-spacing: .04em; }
   .road .step { background: linear-gradient(180deg, #fff 0%, var(--cs) 100%); box-shadow: 0 3px 8px rgba(80, 60, 40, .13); }
   /* 30問の質問のカード（金色のふち・金色のボタン） */
@@ -201,7 +205,7 @@
   #btn-start { background: linear-gradient(135deg, #EBCB7A, #C9A145); border-color: #C9A145; color: #3F300B; font-size: clamp(15px, 4.4vw, 19px); white-space: nowrap; padding: 12px 18px; box-shadow: 0 4px 12px rgba(180, 140, 50, .3); }
   .roadmap-fig { margin: 18px 0 0; } .roadmap-fig img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
   /* 改善計画書 */
-  .plandoc { position: fixed; inset: 0; z-index: 50; background: #F4EFF3; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .plandoc { position: fixed; inset: 0; z-index: 50; background: #F3EDDB; overflow: auto; -webkit-overflow-scrolling: touch; }
   .plandoc-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); }
   .plandoc-sheet { max-width: 800px; margin: 16px auto 60px; background: #fff; padding: 28px 26px; border-radius: 6px; box-shadow: 0 4px 24px rgba(0,0,0,.1); font-size: 15px; line-height: 1.7; }
   .plandoc-sheet h1 { text-align: center; font-size: 23px; margin: 0 0 4px; }
@@ -209,11 +213,11 @@
   .plandoc-sheet h2 { font-size: 17px; margin: 22px 0 8px; padding: 4px 10px; border-left: 5px solid var(--accent); background: var(--accent-soft); }
   .plandoc-sheet table { margin: 4px 0; font-size: 14px; } .plandoc-sheet th { width: 8.5em; white-space: nowrap; }
   .pd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }
-  .pd-bar { height: 10px; border-radius: 99px; background: #F1E8EE; overflow: hidden; min-width: 80px; } .pd-bar i { display: block; height: 100%; background: var(--c); }
+  .pd-bar { height: 10px; border-radius: 99px; background: #F3E9CC; overflow: hidden; min-width: 80px; } .pd-bar i { display: block; height: 100%; background: var(--c); }
   .pd-area { border: 2px solid var(--c); border-radius: 12px; padding: 10px 14px 12px; margin: 12px 0; break-inside: avoid; }
   .pd-area h3 { font-size: 17px; margin: 0 0 4px; } .pd-area ul { margin: 2px 0 6px; padding-left: 1.3em; }
-  .pd-in { min-height: 1.8em; padding: 4px 8px; background: #F3F1F4; border-radius: 6px; border-bottom: 1px solid #CBC4CB; outline: none; white-space: pre-wrap; }
-  .pd-in:focus { background: #FFF8E1; } .pd-in:empty::before { content: attr(data-ph); color: #A59DA8; }
+  .pd-in { min-height: 1.8em; padding: 4px 8px; background: #F6F1E2; border-radius: 6px; border-bottom: 1px solid #CDBF98; outline: none; white-space: pre-wrap; }
+  .pd-in:focus { background: #FFF8E1; } .pd-in:empty::before { content: attr(data-ph); color: #A89C7C; }
   .pd-row { display: grid; grid-template-columns: 5.5em 1fr; gap: 6px 8px; align-items: start; margin: 4px 0; font-size: 14px; }
   .pd-row > span { padding-top: 4px; color: var(--muted); }
   body.plan-open { overflow: hidden; }
@@ -230,14 +234,14 @@
   ol.flow { counter-reset: s; list-style: none; padding: 0; margin: 0; }
   ol.flow li { counter-increment: s; position: relative; padding: 10px 12px 10px 52px; margin: 8px 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
   ol.flow li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 30px; height: 30px; border-radius: 50%;
-    background: var(--accent); color: #fff; text-align: center; line-height: 30px; font-weight: 700; }
+    background: var(--accent-ink); color: #fff; text-align: center; line-height: 30px; font-weight: 700; }
   .concept { background: var(--pearl); text-align: center; border: 1px solid #E5CE91; }
   .concept .big { font-size: clamp(20px, 4vw, 28px); font-weight: 700; margin: 8px 0; }
 
-  .btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; cursor: pointer; border: 2px solid var(--accent); background: #fff; color: var(--accent); }
-  .btn.primary { background: var(--accent); color: #fff; }
+  .btn { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; cursor: pointer; border: 2px solid var(--accent); background: #fff; color: var(--accent-ink); }
+  .btn.primary { background: linear-gradient(135deg, #EBCB7A, #C9A145); border-color: #C9A145; color: #3F300B; box-shadow: 0 3px 10px rgba(180, 140, 50, .25); }
   .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  textarea { width: 100%; min-height: 220px; font: inherit; font-size: 15px; padding: 12px; border: 1px solid #E3D2DC; border-radius: 12px; margin-top: 12px; }
+  textarea { width: 100%; min-height: 220px; font: inherit; font-size: 15px; padding: 12px; border: 1px solid #DCCB9C; border-radius: 12px; margin-top: 12px; }
   footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 16px 40px; }
   @media print {
     .bar, .btns, .calbar, #btn-back-pos, #cal-panel, .yn button:not(.on), header .badge { display: none !important; }
@@ -247,6 +251,16 @@
 </head>
 <body>
 <header class="hero">
+  <div class="topband">SC® メソッド｜伴走型ビジネスコーチング</div>
+  <svg class="hero-geo" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="60" cy="60" r="56" fill="url(#glow)"/>
+    <g fill="none" stroke="#C9A145" stroke-width="1.4" stroke-linejoin="round">
+      <polygon points="60,14 100,83 20,83"/><polygon points="60,106 20,37 100,37"/>
+      <circle cx="60" cy="60" r="40"/><circle cx="60" cy="60" r="20"/>
+    </g>
+    <g fill="#F6DE8F" stroke="#C9A145" stroke-width="1"><circle cx="60" cy="14" r="3.2"/><circle cx="100" cy="37" r="3.2"/><circle cx="100" cy="83" r="3.2"/><circle cx="60" cy="106" r="3.2"/><circle cx="20" cy="83" r="3.2"/><circle cx="20" cy="37" r="3.2"/></g>
+  </svg>
   <img class="hero-logo" src="sc-logo.png" width="480" height="480" alt="SPIRITUAL COORDINATOR（スピリチュアルコーディネーター）のロゴ">
   <span class="badge">SC® メソッド</span>
   <h1>売上アップSC®コーチング<br>六芒星鑑定</h1>
@@ -400,7 +414,7 @@
   </div>
   <article class="plandoc-sheet" id="pd-sheet"></article>
 </div>
-<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-16 l ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
+<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-16 m ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
 
 <script>
 // 領域の順番はロードマップ順（六芒星の上から時計回り）。色はチャクラの色（協会の決まり）
@@ -539,8 +553,8 @@ function chartSVG(list) {
   s += `<polygon points="${tri(0)}" fill="none" stroke="#666" stroke-width="1.5"/><polygon points="${tri(1)}" fill="none" stroke="#666" stroke-width="1.5"/>`;
   for (let k = 0; k <= PER; k++) s += `<text x="${cx - 8}" y="${f(cy - R * k / PER + 4)}" font-size="11" text-anchor="end" fill="#666">${k}</text>`;
   const pts = list.map((a, i) => pt(i, R * a.score / PER));
-  s += `<polygon points="${pts.map(p => p.map(f).join(",")).join(" ")}" fill="rgba(194,95,134,.22)" stroke="#C25F86" stroke-width="2.4" stroke-linejoin="round"/>`;
-  pts.forEach(([x, y]) => { s += `<circle cx="${f(x)}" cy="${f(y)}" r="4" fill="#C25F86"/>`; });
+  s += `<polygon points="${pts.map(p => p.map(f).join(",")).join(" ")}" fill="rgba(201,161,69,.28)" stroke="#B58A2A" stroke-width="2.4" stroke-linejoin="round"/>`;
+  pts.forEach(([x, y]) => { s += `<circle cx="${f(x)}" cy="${f(y)}" r="4" fill="#B58A2A"/>`; });
   list.forEach((a, i) => {
     const [x, y] = pt(i, R + 28);
     s += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="38" ry="16" fill="${a.soft}" stroke="${a.color}" stroke-width="2"/>`;
