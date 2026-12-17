@@ -43,13 +43,26 @@
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.8; font-size: 17px;
     font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  /* 仕上げ：iPhoneの下の余白・ダークモード・タップのしやすさ・動きを減らす設定など */
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { -webkit-tap-highlight-color: rgba(194, 95, 134, .14); }
+  button, a, label, input, select, textarea, summary { touch-action: manipulation; }   /* 素早く続けて押しても、画面が拡大されない */
+  :focus-visible { outline: 3px solid rgba(194, 95, 134, .55); outline-offset: 2px; }
+  .btn, .wans button { transition: transform .08s ease, box-shadow .15s ease, background-color .15s ease; }
+  .btn:active, .wans button:active { transform: scale(.97); }
+  input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  @media (hover: none) { .keys { display: none; } }   /* キーボードの案内は、スマホでは出さない */
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  #btn-back-pos { left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); }
+  .toast { bottom: max(12px, env(safe-area-inset-bottom)); }
   header.hero { background: var(--pearl); text-align: center; padding: 48px 20px 40px; border-bottom: 1px solid var(--line); }
   .hero-logo { display: block; width: 148px; height: 148px; margin: 0 auto 10px; }
   .hero .badge { display: inline-block; font-size: 14px; letter-spacing: .08em; color: #8a6a1f; background: #fff;
     border: 1px solid #E5CE91; border-radius: 999px; padding: 2px 14px; }
   .hero h1 { margin: 14px 0 8px; font-size: clamp(24px, 5vw, 38px); line-height: 1.4; }
   .hero p { margin: 0 auto; max-width: 720px; color: var(--muted); }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px max(80px, calc(60px + env(safe-area-inset-bottom))); }
   section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
     padding: 24px 22px; margin: 22px 0; box-shadow: 0 6px 24px rgba(194,95,134,.08); }
   h2 { margin: 0 0 6px; font-size: 24px; }
@@ -142,13 +155,13 @@
   .wprog .fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
   .wq { border: 2px solid var(--c); background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.07); animation: pop .25s ease; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
-  .wq-head { background: var(--cs); padding: 14px 20px; }
+  .wq-head { background: var(--cs); padding: 12px 18px; }
   .wq-head .sub { display: block; color: #4a4458; font-size: 14px; }
-  .wq-body { padding: 30px 24px 26px; text-align: center; }
-  .wq-no { font-size: 40px; font-weight: 700; color: var(--c); line-height: 1; }
-  .wq-text { font-size: clamp(20px, 4.2vw, 26px); font-weight: 700; line-height: 1.7; margin: 16px 0 26px; min-height: 5.1em; display: flex; align-items: center; justify-content: center; }
+  .wq-body { padding: 22px 20px 20px; text-align: center; }
+  .wq-no { font-size: 34px; font-weight: 700; color: var(--c); line-height: 1; }
+  .wq-text { font-size: clamp(20px, 4.2vw, 26px); font-weight: 700; line-height: 1.7; margin: 10px 0 18px; min-height: 4.6em; display: flex; align-items: center; justify-content: center; }
   .wans { display: flex; gap: 14px; justify-content: center; }
-  .wans button { font: inherit; font-size: 24px; font-weight: 700; flex: 1; max-width: 220px; padding: 16px 10px; border-radius: 18px; cursor: pointer; border: 2px solid var(--line); background: #fff; color: var(--muted); }
+  .wans button { font: inherit; font-size: 22px; font-weight: 700; flex: 1; max-width: 220px; padding: 13px 10px; border-radius: 18px; cursor: pointer; border: 2px solid var(--line); background: #fff; color: var(--muted); }
   .wans { flex-wrap: wrap; }
   .wans .unsure { flex-basis: 100%; max-width: none; font-size: 18px; padding: 12px 10px; border-color: #CFC6DE; color: #6b6480; }
   .wans .unsure.on { background: #8F86AE; color: #fff; border-color: #8F86AE; }
@@ -411,7 +424,7 @@
   </ol>
   <button class="btn small" id="print-hint-close">閉じる</button>
 </div>
-<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-17 r ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
+<footer>© 売上アップSC®コーチング ／ 配点と診断基準は教材用の暫定基準です<br><span id="ver">版：2026-12-17 s ｜ 人数→％の自動計算（KPI・シミュレーション）</span></footer>
 
 <script>
 // 領域の順番はロードマップ順（六芒星の上から時計回り）。色はチャクラの色（協会の決まり）
